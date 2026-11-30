@@ -1,0 +1,41 @@
+<%- include('../partials/page-head', {
+  heading: 'Projects',
+  lede: 'Road, civil and procurement work for municipal and private clients in KwaZulu-Natal.',
+  crumbs: [],
+  photo: 'finished-road',
+}) %>
+
+<section class="section">
+  <div class="wrap">
+    <nav class="filter-bar" aria-label="Filter projects by type">
+      <a href="/projects" <% if (!filter) { %>aria-current="page"<% } %>>All</a>
+      <% Object.entries(categories).forEach(([key, label]) => { %>
+        <a href="/projects?type=<%= key %>" <% if (filter === key) { %>aria-current="page"<% } %>><%= label %>s</a>
+      <% }) %>
+    </nav>
+    <% if (projects.length) { %>
+      <div class="project-grid">
+        <% projects.forEach((p) => { %><%- include('../partials/project-card', { p }) %><% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty">
+        <h2>No projects in this category yet</h2>
+        <p>Try another category, or contact us to ask about work of this kind.</p>
+        <a class="btn btn--secondary" href="/projects">Show all projects</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="cta-strip" aria-labelledby="projects-cta-title">
+  <div class="wrap cta-strip-inner">
+    <div>
+      <h2 id="projects-cta-title">Planning something similar?</h2>
+      <p>Tell us about the site, the scope and your timeline.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="/contact?type=quote">Request a quote</a>
+      <a class="btn btn--secondary" href="/services">Our services</a>
+    </div>
+  </div>
+</section>

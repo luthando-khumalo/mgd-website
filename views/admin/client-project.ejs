@@ -1,0 +1,83 @@
+<p class="admin-crumb"><a href="/admin/clients">Clients</a> / <a href="/admin/clients/<%= client.id %>"><%= client.name %></a></p>
+<div class="admin-head">
+  <div><h1><%= project ? project.name : 'New project' %></h1><p><%= project ? `${client.name} sees this project, its updates and photos in the client portal.` : `For ${client.name}. Their portal users see it as soon as you save.` %></p></div>
+</div>
+
+<div class="panel-grid panel-grid--even">
+  <div>
+    <% if (project) { %>
+    <section class="panel" aria-labelledby="post-h">
+      <h2 id="post-h">Post an update</h2>
+      <%- include('../partials/error-summary', { errors: updateErrors }) %>
+      <form class="form form--admin" method="post" action="/admin/clients/<%= client.id %>/projects/<%= project.id %>/updates" enctype="multipart/form-data" data-enhance>
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <%- include('../partials/field', { name: 'title', label: 'Headline', value: updateValues.title, error: updateErrors.title, required: true, maxlength: 160, hint: 'For example: Base layer complete on the eastern section' }) %>
+        <%- include('../partials/field', { name: 'body', label: 'What happened', control: 'textarea', rows: 5, value: updateValues.body, error: updateErrors.body, maxlength: 4000, hint: 'Plain language for the client: what was done, test results, anything that affects them, what comes next.' }) %>
+        <div class="field-row">
+          <%- include('../partials/field', { id: 'f-u-stage', name: 'stage', label: 'Stage now', control: 'select', options: Object.fromEntries(STAGES.map((s, i) => [String(i), `${i + 1}. ${s.name}`])), value: updateValues.stage, error: updateErrors.stage, required: true }) %>
+          <%- include('../partials/field', { id: 'f-u-progress', name: 'progress', label: 'Progress now (%)', type: 'number', value: updateValues.progress, error: updateErrors.progress, required: true, extra: 'min="0" max="100" step="1"' }) %>
+        </div>
+        <div class="field<%= updateErrors.photos ? ' has-error' : '' %>">
+          <label for="f-photos">Site photos <span class="optional">(optional)</span></label>
+          <span class="hint" id="f-photos-hint">Up to <%= maxPhotos %> JPG, PNG or WebP photos, <%= photoMb %> MB each. Only this client's portal users can see them.</span>
+          <input class="input" type="file" id="f-photos" name="photos" multiple accept="image/jpeg,image/png,image/webp" data-max-mb="<%= photoMb %>" aria-describedby="f-photos-hint<%= updateErrors.photos ? ' f-photos-error' : '' %>" <% if (updateErrors.photos) { %>aria-invalid="true"<% } %>>
+          <span class="error-msg" id="f-photos-error"><%= updateErrors.photos || '' %></span>
+        </div>
+        <label class="check-inline"><input type="checkbox" name="notify" value="1" <% if (updateValues.notify) { %>checked<% } %>> Email the client's portal users about this update</label>
+        <button class="btn" type="submit" data-busy="Posting the update…">Post update</button>
+      </form>
+    </section>
+
+    <section class="panel" aria-labelledby="upd-h">
+      <h2 id="upd-h">Updates the client sees</h2>
+      <% if (!updates.length) { %><p class="muted">No updates yet.</p><% } %>
+      <ol class="admin-updates">
+        <% updates.forEach((u) => { %>
+          <li id="update-<%= u.id %>">
+            <div class="admin-update-head">
+              <div><strong><%= u.title %></strong><span class="cell-sub"><%= fmt.dateTime(u.created_at) %> · <%= STAGES[u.stage] ? STAGES[u.stage].name : '' %> · <%= u.progress %>%<%= u.author ? ` · ${u.author}` : '' %></span></div>
+              <form method="post" action="/admin/clients/<%= client.id %>/projects/<%= project.id %>/updates/<%= u.id %>/delete" data-confirm="Delete this update and its photos? The client will no longer see it."><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="linklike linklike--danger" type="submit">Delete</button></form>
+            </div>
+            <% if (u.body) { %><p class="small"><%= u.body %></p><% } %>
+            <% if (u.photos.length) { %><div class="admin-thumbs"><% u.photos.forEach((ph) => { %><a href="/admin/clients/photos/<%= ph.id %>" target="_blank" rel="noopener"><img src="/admin/clients/photos/<%= ph.id %>" alt="Photo <%= ph.id %>" width="96" height="72" loading="lazy"></a><% }) %></div><% } %>
+          </li>
+        <% }) %>
+      </ol>
+    </section>
+    <% } %>
+  </div>
+
+  <div>
+    <section class="panel" aria-labelledby="pd-h">
+      <h2 id="pd-h"><%= project ? 'Project details' : 'Project details' %></h2>
+      <%- include('../partials/error-summary', { errors }) %>
+      <form class="form form--admin" method="post" action="/admin/clients/<%= client.id %>/projects<%= project ? `/${project.id}` : '' %>">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <%- include('../partials/field', { name: 'name', label: 'Project name', value: values.name, error: errors.name, required: true, maxlength: 160 }) %>
+        <div class="field-row">
+          <%- include('../partials/field', { name: 'reference', label: 'Contract or order number', value: values.reference, error: errors.reference, maxlength: 60 }) %>
+          <%- include('../partials/field', { name: 'location', label: 'Location', value: values.location, error: errors.location, maxlength: 160 }) %>
+        </div>
+        <%- include('../partials/field', { name: 'summary', label: 'Summary', control: 'textarea', rows: 3, value: values.summary, error: errors.summary, maxlength: 1000, hint: 'One or two sentences on the scope, shown at the top of the project page' }) %>
+        <div class="field-row">
+          <%- include('../partials/field', { name: 'stage', label: 'Stage', control: 'select', options: Object.fromEntries(STAGES.map((s, i) => [String(i), `${i + 1}. ${s.name}`])), value: values.stage, error: errors.stage, required: true }) %>
+          <%- include('../partials/field', { name: 'progress', label: 'Progress (%)', type: 'number', value: values.progress, error: errors.progress, required: true, extra: 'min="0" max="100" step="1"' }) %>
+        </div>
+        <%- include('../partials/field', { name: 'health', label: 'Status', control: 'select', options: Object.fromEntries(Object.entries(HEALTH).map(([k, v]) => [k, v.label])), value: values.health, error: errors.health, required: true, hint: 'Shown to the client. Be honest: an early "at risk" builds more trust than a late surprise.' }) %>
+        <div class="field-row">
+          <%- include('../partials/field', { name: 'starts_on', label: 'Start date', type: 'date', value: values.starts_on, error: errors.starts_on }) %>
+          <%- include('../partials/field', { name: 'ends_on', label: 'Planned completion', type: 'date', value: values.ends_on, error: errors.ends_on }) %>
+        </div>
+        <%- include('../partials/field', { name: 'site_contact', label: 'Site contact for the client', value: values.site_contact, error: errors.site_contact, maxlength: 160, hint: 'Name and number, for example: Sipho Dlamini, site agent, 073 000 0000' }) %>
+        <button class="btn <%= project ? 'btn--secondary' : '' %>" type="submit"><%= project ? 'Save details' : 'Add project' %></button>
+      </form>
+    </section>
+    <% if (project) { %>
+    <section class="panel danger-zone" aria-labelledby="pdel-h">
+      <h2 id="pdel-h">Delete project</h2>
+      <p>Removes the project, its updates and photos from the client portal.</p>
+      <form method="post" action="/admin/clients/<%= client.id %>/projects/<%= project.id %>/delete" data-confirm="Delete <%= project.name %>, its updates and photos?"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="btn btn--danger btn--small" type="submit">Delete project</button></form>
+    </section>
+    <% } %>
+  </div>
+</div>

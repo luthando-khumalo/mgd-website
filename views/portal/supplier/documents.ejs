@@ -1,0 +1,95 @@
+<%- include('../bar', { tab }) %>
+<section class="section section--tight">
+  <div class="wrap vault">
+    <div class="vault-head">
+      <div>
+        <h1 class="h2-size">Compliance documents</h1>
+        <p>Keep these current and you won't have to attach them to quotes. The versions on file at each request's closing time go with your quote to the evaluation. We email you 30 days and 7 days before anything expires.</p>
+      </div>
+      <div class="vault-score">
+        <div class="ring ring--p<%= Math.round((Math.round((v.requiredTotal ? v.requiredOk / v.requiredTotal : 0) * 100)) / 10) * 10 %>" role="img" aria-label="<%= v.requiredOk %> of <%= v.requiredTotal %> required documents current"><span><%= v.requiredOk %>/<%= v.requiredTotal %></span></div>
+        <p class="small">required documents current</p>
+      </div>
+    </div>
+
+    <% const errs = Object.values(errors); if (errs.length) { %>
+      <div class="error-summary" tabindex="-1" role="region" aria-labelledby="error-summary-title">
+        <h2 id="error-summary-title"><%= errs.length === 1 ? 'There is a problem' : 'There are problems' %> with the <%= compliance.BY_KIND[openKind] ? compliance.BY_KIND[openKind].short : 'document' %></h2>
+        <ul><% errs.forEach((m) => { %><li><a href="#doc-<%= openKind %>"><%= m %></a></li><% }) %></ul>
+      </div>
+    <% } %>
+
+    <ul class="vault-list">
+      <% v.items.forEach((item) => {
+        const t = item.type; const doc = item.doc; const st = compliance.STATUS[item.status];
+        const dateKind = t.validity === 'expires' ? 'expires_on' : (t.validity === 'issued' ? 'issued_on' : '');
+        const dateErrKey = doc ? `date_${doc.id}` : ''; const isOpen = openKind === t.kind && !errors[dateErrKey]; %>
+        <li class="vault-item vault-item--<%= st.tone %>" id="doc-<%= t.kind %>">
+          <div class="vault-main">
+            <div class="vault-title">
+              <h2><%= t.label %></h2>
+              <span class="pill pill--<%= st.tone %>"><%= st.label %></span>
+              <span class="vault-req"><%= t.required ? 'Required' : 'Optional' %></span>
+            </div>
+            <p class="hint"><%= t.hint %></p>
+            <% if (doc) { %>
+              <p class="vault-file">
+                <%- include('../../partials/icon', { name: 'document', cls: '' }) %>
+                <a href="/portal/supplier/documents/<%= doc.id %>/file" target="_blank" rel="noopener"><%= doc.original_name %></a>
+                <span class="cell-sub">Uploaded <%= fmt.shortDate(doc.created_at) %><% if (item.until) { %> · <%= t.validity === 'issued' ? 'valid' : 'expires' %> <%= item.daysLeft < 0 ? 'ended' : '' %> <%= fmt.date(item.until) %><% } %></span>
+              </p>
+              <% if (item.status === 'needs_date') { %>
+                <form class="inline-form" method="post" action="/portal/supplier/documents/<%= doc.id %>/dates">
+                  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+                  <div class="field<%= errors[dateErrKey] ? ' has-error' : '' %>">
+                    <label for="f-date-<%= doc.id %>"><%= t.validity === 'expires' ? 'Expiry date on the document' : 'Date issued' %></label>
+                    <input class="input input--date" type="date" id="f-date-<%= doc.id %>" name="<%= dateKind %>" value="<%= values[dateErrKey] || '' %>" required <%= t.validity === 'issued' ? `max=${today}` : '' %> <% if (errors[dateErrKey]) { %>aria-invalid="true" aria-describedby="f-date-<%= doc.id %>-error"<% } %>>
+                    <% if (errors[dateErrKey]) { %><span class="error-msg" id="f-date-<%= doc.id %>-error"><%= errors[dateErrKey] %></span><% } %>
+                  </div>
+                  <button class="btn btn--small" type="submit">Save date</button>
+                </form>
+              <% } %>
+            <% } %>
+          </div>
+          <details class="vault-upload" <% if (isOpen) { %>open<% } %>>
+            <summary class="btn <%= ['missing', 'expired', 'expiring', 'needs_date'].includes(item.status) ? '' : 'btn--secondary' %> btn--small"><%- include('../../partials/icon', { name: 'upload', cls: '' }) %><%= doc ? 'Upload a new version' : 'Upload' %></summary>
+            <form class="form form--compact" method="post" action="/portal/supplier/documents" enctype="multipart/form-data" data-enhance>
+              <input type="hidden" name="_csrf" value="<%= csrf() %>">
+              <input type="hidden" name="kind" value="<%= t.kind %>">
+              <div class="field<%= isOpen && errors.file ? ' has-error' : '' %>">
+                <label for="f-file-<%= t.kind %>">File</label>
+                <span class="hint" id="f-file-<%= t.kind %>-hint">PDF, JPG or PNG, up to <%= maxMb %> MB</span>
+                <input class="input" type="file" id="f-file-<%= t.kind %>" name="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" required data-max-mb="<%= maxMb %>" aria-describedby="f-file-<%= t.kind %>-hint" <% if (isOpen && errors.file) { %>aria-invalid="true"<% } %>>
+                <% if (isOpen && errors.file) { %><span class="error-msg"><%= errors.file %></span><% } %>
+              </div>
+              <% if (dateKind) { %>
+                <div class="field<%= isOpen && errors[dateKind] ? ' has-error' : '' %>">
+                  <label for="f-<%= dateKind %>-<%= t.kind %>"><%= t.validity === 'expires' ? 'Expiry date on the document' : 'Date issued' %></label>
+                  <span class="hint"><%= t.validity === 'expires' ? 'We remind you before this date.' : `We treat it as valid for ${t.months} months from this date.` %></span>
+                  <input class="input input--date" type="date" id="f-<%= dateKind %>-<%= t.kind %>" name="<%= dateKind %>" value="<%= isOpen ? (values[dateKind] || '') : '' %>" required <%= t.validity === 'issued' ? `max=${today}` : `min=${today}` %> <% if (isOpen && errors[dateKind]) { %>aria-invalid="true"<% } %>>
+                  <% if (isOpen && errors[dateKind]) { %><span class="error-msg"><%= errors[dateKind] %></span><% } %>
+                </div>
+              <% } %>
+              <button class="btn btn--small" type="submit" data-busy="Uploading…">Save <%= t.short %></button>
+            </form>
+          </details>
+        </li>
+      <% }) %>
+    </ul>
+
+    <% if (history.length) { %>
+      <h2 class="block-title">Earlier versions</h2>
+      <p class="muted small block-intro">Kept because a quote that closed while they were current was evaluated with them.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Earlier versions">
+        <table class="table">
+          <thead><tr><th scope="col">Document</th><th scope="col">File</th><th scope="col">Uploaded</th><th scope="col">Replaced</th></tr></thead>
+          <tbody>
+            <% history.forEach((h) => { const t = compliance.BY_KIND[h.kind]; %>
+              <tr><td><%= t ? t.short : h.kind %></td><td><a href="/portal/supplier/documents/<%= h.id %>/file" target="_blank" rel="noopener"><%= h.original_name %></a></td><td class="nowrap"><%= fmt.shortDate(h.created_at) %></td><td class="nowrap"><%= fmt.shortDate(h.replaced_at) %></td></tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+</section>

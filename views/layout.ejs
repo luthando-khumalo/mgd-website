@@ -1,0 +1,60 @@
+<%
+  const pageTitle = title ? `${title} | ${company.name}` : `${company.name} | Roads, civil works and procurement in KwaZulu-Natal`;
+  const canonical = siteUrl + (path === '/' ? '/' : path);
+  const metaDescription = locals.description || '';
+%><!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= pageTitle %></title>
+  <% if (metaDescription) { %><meta name="description" content="<%= metaDescription %>"><% } %>
+  <% if (locals.noindex) { %><meta name="robots" content="noindex"><% } else { %><link rel="canonical" href="<%= canonical %>"><% } %>
+  <meta name="theme-color" content="#12780C">
+
+  <link rel="preload" href="/fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/barlow-semi-condensed-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="<%= asset('/css/site.css') %>">
+
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/img/brand/png/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<%= company.name %>">
+  <meta property="og:title" content="<%= title || company.name %>">
+  <% if (metaDescription) { %><meta property="og:description" content="<%= metaDescription %>"><% } %>
+  <meta property="og:url" content="<%= canonical %>">
+  <meta property="og:image" content="<%= siteUrl %>/img/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:locale" content="en_ZA">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <% if (locals.isHome) { %>
+  <script type="application/ld+json"><%- JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'GeneralContractor',
+    name: company.legalName,
+    alternateName: company.shortName,
+    url: siteUrl + '/',
+    logo: siteUrl + '/img/brand/png/mdg-logo-stacked@2000w.png',
+    email: company.email,
+    telephone: company.phone.tel,
+    foundingDate: String(company.registeredYear),
+    address: { '@type': 'PostalAddress', streetAddress: company.address.street, addressLocality: company.address.suburb, postalCode: company.address.postalCode, addressRegion: company.address.province, addressCountry: 'ZA' },
+    areaServed: company.region,
+  }).replace(/</g, '\\u003c') %></script>
+  <% } %>
+  <script src="<%= asset('/js/site.js') %>" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <%- include('partials/header') %>
+  <main id="main" tabindex="-1">
+    <%- body %>
+  </main>
+  <%- include('partials/footer') %>
+</body>
+</html>

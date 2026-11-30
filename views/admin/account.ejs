@@ -1,0 +1,13 @@
+<div class="admin-head"><div><h1>Your account</h1><p>Signed in as <%= admin.email %>.</p></div></div>
+<div class="panel-grid">
+  <form class="form form--admin panel" method="post" action="/admin/account/password" data-enhance>
+    <h2>Change your password</h2>
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <input type="text" name="username" value="<%= admin.email %>" autocomplete="username" hidden>
+    <%- include('../partials/error-summary', { errors }) %>
+    <%- include('../partials/field', { name: 'current_password', label: 'Current password', type: 'password', autocomplete: 'current-password', required: true, error: errors.current_password }) %>
+    <%- include('../partials/field', { name: 'new_password', label: 'New password', type: 'password', autocomplete: 'new-password', required: true, minlength: 12, error: errors.new_password, hint: 'At least 12 characters. A short sentence is easy to remember and hard to guess.' }) %>
+    <%- include('../partials/field', { name: 'confirm_password', label: 'Confirm new password', type: 'password', autocomplete: 'new-password', required: true, error: errors.confirm_password }) %>
+    <div class="form-actions"><button class="btn" type="submit">Change password</button></div>
+  </form>
+</div>

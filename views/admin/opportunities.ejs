@@ -1,0 +1,33 @@
+<div class="admin-head">
+  <div><h1>Opportunities</h1><p>Requests for quotation published on the Opportunities page. They close automatically at the closing time.</p></div>
+  <a class="btn btn--small" href="/admin/opportunities/new">Publish an opportunity</a>
+</div>
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="opp-caption">
+  <table class="data">
+    <caption id="opp-caption"><%= rows.length %> <%= rows.length === 1 ? 'opportunity' : 'opportunities' %></caption>
+    <thead><tr><th scope="col">Reference</th><th scope="col">Title</th><th scope="col">Closes</th><th scope="col" class="num">Quotes</th><th scope="col">Evaluation</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <% if (!rows.length) { %><tr class="empty-row"><td colspan="6">Nothing published yet. Publish a request for quotation to show it to suppliers.</td></tr><% } %>
+      <% rows.forEach((o) => { %>
+        <tr>
+          <td data-label="Reference"><a href="/admin/opportunities/<%= o.id %>/edit"><%= o.reference %></a></td>
+          <td data-label="Title"><%= o.title %><span class="cell-sub"><%= o.category %></span></td>
+          <td data-label="Closes"><%= fmt.dateTime(o.closes_at) %></td>
+          <td data-label="Quotes" class="num"><a href="/admin/opportunities/<%= o.id %>/quotes"><%= o.quote_count %></a></td>
+          <td data-label="Evaluation">
+            <% if (o.awarded_quote_id) { %><span class="badge badge--approved">Awarded</span>
+            <% } else if (o.evaluation) { %><span class="badge badge--<%= o.evaluation.final ? 'approved' : 'in_progress' %>"><%= { draft: 'Being evaluated', in_review: 'Awaiting sign-off', signed_off: 'Signed off' }[o.evaluation.status] %></span>
+            <% } else if (o.closed && o.quote_count) { %><a href="/admin/opportunities/<%= o.id %>/quotes">Ready to evaluate</a>
+            <% } else if (!o.closed) { %><span class="muted">Sealed</span>
+            <% } else { %><span class="muted">–</span><% } %>
+          </td>
+          <td data-label="Status">
+            <% if (!o.published) { %><span class="badge badge--draft">Hidden</span>
+            <% } else if (o.closed) { %><span class="badge">Closed</span>
+            <% } else { %><span class="badge badge--new">Open</span><% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

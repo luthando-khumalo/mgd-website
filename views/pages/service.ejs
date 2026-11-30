@@ -1,0 +1,83 @@
+<%- include('../partials/page-head', {
+  heading: service.name,
+  lede: service.summary,
+  crumbs: [{ href: '/services', label: 'Services' }],
+  photo: service.photo,
+}) %>
+
+<section class="section">
+  <div class="wrap detail">
+    <div class="detail-main">
+      <div class="prose">
+        <p class="lede"><%= service.intro %></p>
+      </div>
+
+      <h2 class="block-title">What's included</h2>
+      <ul class="checklist">
+        <% service.included.forEach(([t, d]) => { %>
+          <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><strong><%= t %></strong><span><%= d %></span></div></li>
+        <% }) %>
+      </ul>
+
+      <% if (service.showCrossSection) { %>
+        <h2 class="block-title">Built in layers</h2>
+        <p class="muted block-intro">A road is a stack of compacted layers, each with its own material and test. We record every layer before the next goes down.</p>
+        <%- include('../partials/cross-section') %>
+      <% } %>
+
+      <% if (service.showPhotos) { %>
+        <h2 class="block-title">On site</h2>
+        <%- include('../partials/photo-gallery') %>
+      <% } %>
+
+      <% if (service.pictures && service.pictures.length) { %>
+        <h2 class="block-title">What the work looks like</h2>
+        <div class="work-strip work-strip--<%= service.pictures.length %>">
+          <% service.pictures.forEach((slug) => { %>
+            <%- include('../partials/work-photo', { slug, caption: illustrations.get(slug).title, sizes: '(max-width: 40rem) 100vw, 26rem' }) %>
+          <% }) %>
+        </div>
+      <% } %>
+
+      <h2 class="block-title">Who this is for</h2>
+      <ul class="plain-list">
+        <% service.audience.forEach((a) => { %><li><%= a %></li><% }) %>
+      </ul>
+    </div>
+
+    <aside class="detail-aside" aria-label="Next steps">
+      <div class="aside-box">
+        <h2>Talk to us about <%= service.name.toLowerCase() %></h2>
+        <p>Share the site location, scope and timeline. We'll come back with questions or a quote.</p>
+        <% if (service.cta) { %>
+          <a class="btn" href="<%= service.cta.href %>"><%= service.cta.label %></a>
+          <a class="btn btn--secondary" href="/contact?type=supplier">Ask a question</a>
+        <% } else { %>
+          <a class="btn" href="/contact?type=quote">Request a quote</a>
+        <% } %>
+      </div>
+      <nav class="aside-nav" aria-label="Other services">
+        <h2>Other services</h2>
+        <ul>
+          <% services.filter((s) => s.slug !== service.slug).forEach((s) => { %>
+            <li><a href="/services/<%= s.slug %>"><%= s.name %></a></li>
+          <% }) %>
+        </ul>
+      </nav>
+    </aside>
+  </div>
+</section>
+
+<% if (related.length) { %>
+<section class="section section--survey" aria-labelledby="related-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <h2 id="related-title">Related work</h2>
+      <a class="text-link" href="/projects">All projects</a>
+    </div>
+    <div class="project-grid project-grid--two">
+      <% related.forEach((p) => { %><%- include('../partials/project-card', { p }) %><% }) %>
+    </div>
+  </div>
+</section>
+<% } %>

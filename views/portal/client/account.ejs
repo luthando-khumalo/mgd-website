@@ -1,0 +1,35 @@
+<%- include('../bar', { tab }) %>
+<section class="section section--tight">
+  <div class="wrap detail">
+    <div class="detail-main">
+      <h1 class="h2-size">Account</h1>
+      <dl class="fact-list fact-list--wide">
+        <div><dt>Name</dt><dd><%= clientUser.name %></dd></div>
+        <div><dt>Sign-in email</dt><dd><%= clientUser.email %></dd></div>
+        <div><dt>Organisation</dt><dd><%= clientUser.client_name %></dd></div>
+      </dl>
+      <form class="form form-section block-gap" method="post" action="/portal/client/account/password" id="password">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <fieldset>
+          <legend>Change your password</legend>
+          <% if (pwError) { %><div class="notice notice--error" role="alert"><%- include('../../partials/icon', { name: 'alert', cls: '' }) %><div><p><%= pwError %></p></div></div><% } %>
+          <%- include('../../partials/field', { name: 'current', label: 'Current password', type: 'password', required: true, autocomplete: 'current-password', maxlength: 200 }) %>
+          <div class="field-row">
+            <%- include('../../partials/field', { name: 'password', label: 'New password', type: 'password', required: true, autocomplete: 'new-password', maxlength: 200, hint: 'At least 10 characters' }) %>
+            <%- include('../../partials/field', { name: 'confirm', label: 'Type it again', type: 'password', required: true, autocomplete: 'new-password', maxlength: 200 }) %>
+          </div>
+        </fieldset>
+        <div class="form-actions"><button class="btn btn--secondary" type="submit">Change password</button></div>
+      </form>
+    </div>
+    <aside class="detail-aside" aria-label="People with access">
+      <div class="aside-box">
+        <h2>People with access</h2>
+        <ul class="plain-list small">
+          <% colleagues.forEach((c) => { %><li><strong><%= c.name %></strong><span class="cell-sub"><%= c.email %><%= c.active ? '' : ' · invitation not accepted yet' %></span></li><% }) %>
+        </ul>
+        <p class="small muted">To add or remove someone, ask your <%= company.shortName %> project contact.</p>
+      </div>
+    </aside>
+  </div>
+</section>

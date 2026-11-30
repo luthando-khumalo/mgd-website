@@ -1,0 +1,30 @@
+<div class="admin-head">
+  <div><h1>Clients</h1><p>The organisations you build for. People you invite see their organisation's projects, updates and site photos in the client portal.</p></div>
+</div>
+<div class="panel-grid panel-grid--wide-first">
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="cl-caption">
+    <table class="data">
+      <caption id="cl-caption"><%= rows.length %> <%= rows.length === 1 ? 'client' : 'clients' %></caption>
+      <thead><tr><th scope="col">Client</th><th scope="col">Portal users</th><th scope="col">Projects</th></tr></thead>
+      <tbody>
+        <% if (!rows.length) { %><tr class="empty-row"><td colspan="3">No clients yet. Add one to give them access to the client portal.</td></tr><% } %>
+        <% rows.forEach((c) => { %>
+          <tr>
+            <td data-label="Client"><a href="/admin/clients/<%= c.id %>"><%= c.name %></a><span class="cell-sub">Added <%= fmt.shortDate(c.created_at) %></span></td>
+            <td data-label="Portal users"><%= c.user_count %><span class="cell-sub"><%= c.active_count %> signed in at least once</span></td>
+            <td data-label="Projects"><%= c.project_count %><span class="cell-sub"><%= c.live_count %> in progress</span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <section class="panel" aria-labelledby="add-h">
+    <h2 id="add-h">Add a client</h2>
+    <form class="form form--admin" method="post" action="/admin/clients">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <%- include('../partials/field', { name: 'name', label: 'Organisation name', value: values.name, error: errors.name, required: true, maxlength: 160, hint: 'For example the municipality or developer' }) %>
+      <%- include('../partials/field', { name: 'notes', label: 'Internal notes', control: 'textarea', rows: 3, value: values.notes, error: errors.notes, maxlength: 2000, hint: 'Only admins see this' }) %>
+      <button class="btn" type="submit">Add client</button>
+    </form>
+  </section>
+</div>

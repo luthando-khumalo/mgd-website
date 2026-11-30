@@ -1,0 +1,25 @@
+<section class="auth-split">
+  <div class="auth-panel">
+    <div class="auth-box">
+      <p class="auth-kicker"><%- include('../partials/icon', { name: 'lock', cls: '' }) %><%= portalName %></p>
+      <% if (sent) { %>
+        <h1>Check your email</h1>
+        <p>If <strong><%= email %></strong> has an account, we've sent it a link to choose a new password. The link works once and expires in 2 hours.</p>
+        <p class="muted">Nothing after a few minutes? Check your spam folder, or call us on <a href="tel:<%= company.phone.tel %>"><%= company.phone.display %></a>.</p>
+        <a class="btn btn--secondary" href="<%= back %>">Back to sign in</a>
+      <% } else { %>
+        <h1>Reset your password</h1>
+        <p>Enter the email address you sign in with. We'll email you a link to choose a new password.</p>
+        <form class="form" method="post" action="<%= action %>" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <%- include('../partials/field', { name: 'email', label: 'Email address', type: 'email', value: email, required: true, autocomplete: 'email', maxlength: 200 }) %>
+          <div class="form-actions">
+            <button class="btn" type="submit">Email me a link</button>
+            <a class="text-link" href="<%= back %>">Back to sign in</a>
+          </div>
+        </form>
+      <% } %>
+    </div>
+  </div>
+  <%- include('../partials/work-photo', { slug: portal === 'client' ? 'finished-road' : 'precast-yard', cls: 'auth-photo', sizes: '(max-width: 52rem) 1px, 50vw' }) %>
+</section>

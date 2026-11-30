@@ -1,0 +1,27 @@
+<%# Portal header bar with tabs. Locals: tab %>
+<% const tabs = portal === 'client'
+  ? [['projects', '/portal/client', 'Projects'], ['account', '/portal/client/account', 'Account']]
+  : [['overview', '/portal/supplier', 'Overview'], ['documents', '/portal/supplier/documents', 'Compliance documents'], ['quotes', '/portal/supplier/quotes', 'Quotes'], ['account', '/portal/supplier/account', 'Account']];
+   const who = portal === 'client' ? clientUser : supplier; %>
+<div class="portal-bar">
+  <div class="wrap portal-bar-inner">
+    <div class="portal-id">
+      <span class="portal-id-kicker"><%= portal === 'client' ? 'Client portal' : 'Supplier portal' %></span>
+      <strong><%= portal === 'client' ? who.client_name : who.company_name %></strong>
+      <% if (portal === 'supplier') { %><span class="pill pill--<%= statusText[who.status].tone %>"><%= statusText[who.status].label %></span><% } %>
+    </div>
+    <form method="post" action="/portal/<%= portal %>/logout" class="portal-signout">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <span class="muted small"><%= portal === 'client' ? who.name : who.contact_name %></span>
+      <button class="btn btn--secondary btn--small" type="submit">Sign out</button>
+    </form>
+  </div>
+  <nav class="wrap portal-tabs" aria-label="<%= portal === 'client' ? 'Client portal' : 'Supplier portal' %>">
+    <ul>
+      <% tabs.forEach(([key, href, label]) => { %><li><a href="<%= href %>" <% if (tab === key) { %>aria-current="page"<% } %>><%= label %></a></li><% }) %>
+    </ul>
+  </nav>
+</div>
+<% if (flash) { %>
+  <div class="wrap"><div class="notice notice--<%= flash.kind === 'error' ? 'error' : 'success' %> portal-flash" role="status"><%- include('../partials/icon', { name: flash.kind === 'error' ? 'alert' : 'check', cls: '' }) %><div><p><%= flash.message %></p></div></div></div>
+<% } %>

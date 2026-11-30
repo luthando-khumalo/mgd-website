@@ -1,0 +1,40 @@
+<%- include('../partials/page-head', {
+  heading: 'Opportunities',
+  lede: 'Requests for quotation currently open to suppliers and subcontractors. Check the closing date and requirements before you respond.',
+  crumbs: [],
+  photo: 'stormwater-pipes',
+  actions: '<a class="btn" href="/suppliers/register">Register as a supplier</a>',
+}) %>
+
+<section class="section" aria-labelledby="open-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="open-title">Open now</h2>
+    </div>
+    <% if (open.length) { %>
+      <ul class="opps">
+        <% open.forEach((o) => { %><%- include('../partials/opportunity-row', { o }) %><% }) %>
+      </ul>
+    <% } else { %>
+      <div class="empty">
+        <h3>No requests for quotation are open right now</h3>
+        <p>New requests are published here as contracts come up. Register as a supplier so we have your details and documents when work in your category comes up.</p>
+        <a class="btn" href="/suppliers/register">Register as a supplier</a>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<% if (closed.length) { %>
+<section class="section section--survey" aria-labelledby="closed-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="closed-title">Recently closed</h2>
+      <p>Kept here for reference. These no longer accept responses.</p>
+    </div>
+    <ul class="opps">
+      <% closed.forEach((o) => { %><%- include('../partials/opportunity-row', { o }) %><% }) %>
+    </ul>
+  </div>
+</section>
+<% } %>

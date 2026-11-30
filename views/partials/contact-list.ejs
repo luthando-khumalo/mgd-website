@@ -1,0 +1,8 @@
+<ul class="contact-card">
+  <li><%- include('icon', { name: 'phone', cls: '' }) %><div><span class="contact-label">Call</span><a class="contact-value" href="tel:<%= company.phone.tel %>"><%= company.phone.display %></a></div></li>
+  <li><%- include('icon', { name: 'mail', cls: '' }) %><div><span class="contact-label">Email</span><a class="contact-value" href="mailto:<%= company.email %>"><%= company.email %></a></div></li>
+  <li><%- include('icon', { name: 'pin', cls: '' }) %><div><span class="contact-label">Office</span><span class="contact-value"><%= company.address.street %>, <%= company.address.suburb %>, <%= company.address.postalCode %></span></div></li>
+  <% if (locals.withRegistration) { %>
+  <li><%- include('icon', { name: 'registry', cls: '' }) %><div><span class="contact-label">Registered company</span><span class="contact-value"><%= company.legalName %>, <%= company.registrationNumber %></span></div></li>
+  <% } %>
+</ul>

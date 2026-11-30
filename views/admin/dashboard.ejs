@@ -1,0 +1,54 @@
+<div class="admin-head">
+  <div>
+    <h1>Overview</h1>
+    <p>What needs attention today.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn--secondary btn--small" href="/admin/opportunities/new">Publish an opportunity</a>
+    <a class="btn btn--secondary btn--small" href="/admin/projects/new">Add a project</a>
+  </div>
+</div>
+
+<div class="stats">
+  <a class="stat<%= counts.newEnquiries ? ' stat--attention' : '' %>" href="/admin/enquiries?status=new"><strong><%= counts.newEnquiries %></strong><span>New enquiries</span></a>
+  <a class="stat" href="/admin/enquiries"><strong><%= counts.openEnquiries %></strong><span>Open enquiries</span></a>
+  <a class="stat<%= counts.pendingSuppliers ? ' stat--attention' : '' %>" href="/admin/suppliers?status=received"><strong><%= counts.pendingSuppliers %></strong><span>Supplier applications to review</span></a>
+  <a class="stat" href="/admin/suppliers?status=approved"><strong><%= counts.approvedSuppliers %></strong><span>Approved suppliers</span></a>
+  <a class="stat" href="/admin/opportunities"><strong><%= counts.openOpportunities %></strong><span>Open opportunities</span></a>
+  <a class="stat" href="/admin/projects"><strong><%= counts.projects %></strong><span>Published projects</span></a>
+</div>
+
+<div class="panel-grid">
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="recent-enq">
+    <table class="data">
+      <caption id="recent-enq">Latest enquiries</caption>
+      <thead><tr><th scope="col">From</th><th scope="col">Type</th><th scope="col">Received</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <% if (!enquiries.length) { %><tr class="empty-row"><td colspan="4">No enquiries yet. They appear here as soon as someone uses the contact form.</td></tr><% } %>
+        <% enquiries.forEach((e) => { %>
+          <tr>
+            <td data-label="From"><a href="/admin/enquiries/<%= e.id %>"><%= e.name %></a><span class="cell-sub"><%= e.company || e.email %></span></td>
+            <td data-label="Type"><%= ENQUIRY_TYPES[e.type] %></td>
+            <td data-label="Received"><%= fmt.shortDate(e.created_at) %></td>
+            <td data-label="Status"><span class="badge badge--<%= e.status %>"><%= ENQUIRY_STATUS[e.status] %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="recent-sup">
+    <table class="data">
+      <caption id="recent-sup">Latest supplier applications</caption>
+      <thead><tr><th scope="col">Company</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <% if (!suppliers.length) { %><tr class="empty-row"><td colspan="2">No applications yet.</td></tr><% } %>
+        <% suppliers.forEach((s) => { %>
+          <tr>
+            <td data-label="Company"><a href="/admin/suppliers/<%= s.id %>"><%= s.company_name %></a><span class="cell-sub"><%= fmt.shortDate(s.created_at) %></span></td>
+            <td data-label="Status"><span class="badge badge--<%= s.status %>"><%= SUPPLIER_STATUS[s.status] %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>

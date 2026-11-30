@@ -1,0 +1,17 @@
+<li class="reveal">
+  <div class="opp">
+    <span class="opp-ref"><%= o.reference %></span>
+    <h3><a href="/opportunities/<%= encodeURIComponent(o.reference) %>"><%= o.title %></a></h3>
+    <div class="opp-close">
+      <% if (o.closed) { %>
+        <span class="status status--closed">Closed</span>
+        <span class="muted"><time datetime="<%= fmt.isoAttr(o.closes_at) %>"><%= fmt.shortDate(o.closes_at) %></time></span>
+      <% } else { %>
+        <strong>Closes <time datetime="<%= fmt.isoAttr(o.closes_at) %>"><%= fmt.shortDate(o.closes_at) %></time></strong>
+        <% if (o.daysLeft <= 3) { %><span class="status status--soon"><%= o.daysLeft <= 1 ? 'Closes within a day' : `${o.daysLeft} days left` %></span>
+        <% } else { %><span class="muted"><%= o.daysLeft %> days left</span><% } %>
+      <% } %>
+    </div>
+    <p><%= o.category ? `${o.category}. ` : '' %><%= o.summary %></p>
+  </div>
+</li>

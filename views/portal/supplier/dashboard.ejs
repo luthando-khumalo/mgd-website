@@ -1,0 +1,84 @@
+<%- include('../bar', { tab }) %>
+<% const st = statusText[supplier.status]; const ratio = v.requiredTotal ? v.requiredOk / v.requiredTotal : 0; %>
+<section class="section section--tight">
+  <div class="wrap portal-grid">
+    <div class="portal-panel portal-panel--status portal-panel--<%= st.tone %>">
+      <h2><%= st.label %></h2>
+      <p><%= st.text %></p>
+      <% if (supplier.status !== 'approved' && supplier.status !== 'declined') { %>
+        <ol class="mini-steps">
+          <li class="is-done">Application received<span><%= fmt.date(supplier.created_at.replace(' ', 'T') + 'Z') %></span></li>
+          <li class="<%= v.compliant ? 'is-done' : 'is-now' %>">Required documents on file<span><%= v.requiredOk %> of <%= v.requiredTotal %></span></li>
+          <li class="<%= supplier.status === 'under_review' ? 'is-now' : '' %>">Checked and approved by <%= company.shortName %></li>
+        </ol>
+      <% } else if (supplier.status === 'approved') { %>
+        <p class="muted small">Approved<%= supplier.approved_at ? ` on ${fmt.date(supplier.approved_at.replace(' ', 'T') + 'Z')}` : '' %>. Supplier number <%= supplier.reference %>.</p>
+      <% } %>
+    </div>
+
+    <div class="portal-panel">
+      <div class="panel-row">
+        <div class="ring ring--p<%= Math.round((Math.round(ratio * 100)) / 10) * 10 %>" role="img" aria-label="<%= v.requiredOk %> of <%= v.requiredTotal %> required documents current"><span><%= v.requiredOk %>/<%= v.requiredTotal %></span></div>
+        <div>
+          <h2>Compliance documents</h2>
+          <p class="muted small"><%= v.compliant ? 'All required documents are current.' : 'Some required documents need attention.' %><% if (v.nextExpiry) { %> Next expiry: <%= v.nextExpiry.type.short %>, <%= fmt.date(v.nextExpiry.until) %>.<% } %></p>
+        </div>
+      </div>
+      <% const flagged = [...v.problems, ...v.soon]; if (flagged.length) { %>
+        <ul class="issue-list"><% flagged.forEach((i) => { %><li class="issue issue--<%= compliance.STATUS[i.status].tone %>"><%= compliance.describe(i) %></li><% }) %></ul>
+      <% } %>
+      <a class="btn btn--secondary btn--small" href="/portal/supplier/documents">Manage documents</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight" aria-labelledby="open-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <h2 id="open-title" class="h2-size">Open for quotes</h2>
+      <a class="text-link" href="/opportunities">All opportunities</a>
+    </div>
+    <% if (open.length) { %>
+      <ul class="rfq-list">
+        <% open.forEach((o) => { %>
+          <li class="rfq-row">
+            <div>
+              <span class="rfq-ref"><%= o.reference %></span>
+              <a class="rfq-title" href="/opportunities/<%= encodeURIComponent(o.reference) %>"><%= o.title %></a>
+              <span class="cell-sub">Closes <%= fmt.dateTime(o.closes_at) %><%= o.daysLeft <= 3 ? ` · ${o.daysLeft <= 1 ? 'last day' : `${o.daysLeft} days left`}` : '' %></span>
+            </div>
+            <% if (o.quoted) { %>
+              <span class="pill pill--ok"><%- include('../../partials/icon', { name: 'check', cls: '' }) %>Quoted</span>
+            <% } else if (supplier.status === 'approved') { %>
+              <a class="btn btn--small" href="/opportunities/<%= encodeURIComponent(o.reference) %>/quote">Quote</a>
+            <% } else { %>
+              <span class="muted small">Quote once approved</span>
+            <% } %>
+          </li>
+        <% }) %>
+      </ul>
+    <% } else { %>
+      <div class="empty-state">
+        <%- include('../../partials/icon', { name: 'clock', cls: '' }) %>
+        <p>No requests for quotation are open right now. We'll email approved suppliers when new ones are published.</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="section section--tight" aria-labelledby="recent-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <h2 id="recent-title" class="h2-size">Your latest quotes</h2>
+      <a class="text-link" href="/portal/supplier/quotes">All quotes</a>
+    </div>
+    <% if (quotes.length) { %>
+      <%- include('quote-table', { quotes }) %>
+    <% } else { %>
+      <div class="empty-state">
+        <%- include('../../partials/icon', { name: 'document', cls: '' }) %>
+        <p>Quotes you submit appear here, from sealed to the outcome.</p>
+      </div>
+    <% } %>
+  </div>
+</section>

@@ -1,0 +1,10 @@
+<%# A real sequence, so it is numbered. Locals: items [[title, text]] %>
+<ol class="stages">
+  <% items.forEach(([t, d], i) => { %>
+    <li class="reveal">
+      <span class="stage-num" aria-hidden="true"><%= i + 1 %></span>
+      <h3><span class="visually-hidden">Stage <%= i + 1 %>: </span><%= t %></h3>
+      <p><%= d %></p>
+    </li>
+  <% }) %>
+</ol>

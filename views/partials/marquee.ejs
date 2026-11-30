@@ -1,0 +1,18 @@
+<%# Continuous strip of what MDG does. The list is read once; the visual duplicate is hidden from assistive tech. %>
+<% const items = ['Access roads', 'Resurfacing', 'Crack sealing', 'Stormwater', 'Earthworks', 'Gabion retaining walls', 'Tender preparation', 'Supplier sourcing', 'Contract administration', 'Plant and materials logistics']; %>
+<section class="marquee" aria-label="What we do">
+  <div class="marquee-viewport">
+  <div class="marquee-track">
+    <ul class="marquee-list">
+      <% items.forEach((t) => { %><li><%= t %></li><% }) %>
+    </ul>
+    <ul class="marquee-list" aria-hidden="true">
+      <% items.forEach((t) => { %><li><%= t %></li><% }) %>
+    </ul>
+  </div>
+  </div>
+  <button class="marquee-toggle" type="button" data-marquee-toggle hidden aria-label="Pause moving text">
+    <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+    <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+  </button>
+</section>

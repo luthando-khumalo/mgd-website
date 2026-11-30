@@ -1,0 +1,81 @@
+<%- include('../partials/page-head', {
+  heading: 'Become an MDG supplier',
+  lede: 'Our vendor pool is reviewed every quarter. Suppliers of materials, plant hire and specialist subcontracting services are welcome to apply.',
+  crumbs: [],
+  photo: 'precast-yard',
+  actions: '<a class="btn" href="/suppliers/register">Register as a supplier</a><a class="btn btn--secondary" href="/opportunities">See open opportunities</a>',
+}) %>
+
+<section class="section" aria-labelledby="buy-title">
+  <div class="wrap split">
+    <div class="split-aside">
+      <h2 id="buy-title">What we buy</h2>
+      <p>Most of the value on a road contract is spent with suppliers and subcontractors. These are the categories we appoint from the pool.</p>
+    </div>
+    <ul class="principles principles--2">
+      <li><h3>Construction materials</h3><p>Aggregates, gravel, bitumen products, concrete, precast kerbs, pipes and fittings.</p></li>
+      <li><h3>Plant hire</h3><p>Earthmoving, compaction and lifting equipment, with or without operators.</p></li>
+      <li><h3>Specialist subcontracting</h3><p>Surfacing, road marking, drainage and other specialist trades.</p></li>
+      <li><h3>Transport and haulage</h3><p>Tipper trucks and delivery of materials to site.</p></li>
+      <li><h3>Professional services</h3><p>Surveying, materials testing and other technical support.</p></li>
+      <li><h3>Other goods and services</h3><p>Site equipment, safety gear and anything else a contract needs.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section--survey" aria-labelledby="need-title">
+  <div class="wrap split">
+    <div class="split-aside">
+      <h2 id="need-title">What you'll need</h2>
+      <p>Have these ready before you apply. Scans or clear photos are fine. Files can be PDF, JPG or PNG.</p>
+    </div>
+    <ul class="checklist">
+      <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><strong>Company registration documents</strong><span>Your CIPC registration certificate.</span></div></li>
+      <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><strong>Tax compliance status</strong><span>A SARS tax compliance status PIN letter, not older than three months.</span></div></li>
+      <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><strong>CSD supplier number</strong><span>If you're registered on the National Treasury Central Supplier Database. Needed for most public-sector work.</span></div></li>
+      <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><strong>B-BBEE certificate or sworn affidavit</strong><span>Optional, but it counts in evaluation.</span></div></li>
+      <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><strong>CIDB grading</strong><span>For construction subcontractors, where the contract requires it.</span></div></li>
+      <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><strong>Company profile</strong><span>References, key equipment and past work. We'll ask for pricing schedules and proof of capacity when a contract comes up.</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="steps-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="steps-title">From registration to your first quote</h2>
+      <p>Four steps, all online. <a href="/portal/supplier/login">Already registered? Sign in to the supplier portal.</a></p>
+    </div>
+    <%- include('../partials/stages', { items: sequences.supplierSteps }) %>
+    <div class="notice block-gap-lg">
+      <%- include('../partials/icon', { name: 'shield', cls: '' }) %>
+      <div>
+        <h2>Protect yourself from procurement fraud</h2>
+        <p>We never charge a fee to register as a supplier or to receive an order, and we only ask for banking details after a supplier is approved. Our emails come from @makhuluseni.co.za addresses. If an order or payment request looks wrong, call us on <a href="tel:<%= company.phone.tel %>"><%= company.phone.display %></a> before you act on it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section--survey" aria-labelledby="supplier-opps-title">
+  <div class="wrap">
+    <div class="section-head section-head--split">
+      <div>
+        <h2 id="supplier-opps-title">Open opportunities</h2>
+        <p>Requests for quotation open now.</p>
+      </div>
+      <a class="text-link" href="/opportunities">All opportunities</a>
+    </div>
+    <% if (opportunities.length) { %>
+      <ul class="opps">
+        <% opportunities.forEach((o) => { %><%- include('../partials/opportunity-row', { o }) %><% }) %>
+      </ul>
+    <% } else { %>
+      <div class="empty">
+        <h3>No requests for quotation are open right now</h3>
+        <p>Register as a supplier so we have your details and documents when work in your category comes up.</p>
+        <a class="btn" href="/suppliers/register">Register as a supplier</a>
+      </div>
+    <% } %>
+  </div>
+</section>

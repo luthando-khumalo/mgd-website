@@ -1,0 +1,22 @@
+<div class="admin-head">
+  <div><h1>Projects</h1><p>Shown on the Projects page. Featured projects appear on the home page.</p></div>
+  <a class="btn btn--small" href="/admin/projects/new">Add a project</a>
+</div>
+<div class="table-wrapper" tabindex="0" role="region" aria-labelledby="proj-caption">
+  <table class="data">
+    <caption id="proj-caption"><%= rows.length %> <%= rows.length === 1 ? 'project' : 'projects' %></caption>
+    <thead><tr><th scope="col">Title</th><th scope="col">Type</th><th scope="col">On the site</th><th scope="col" class="num">Order</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+    <tbody>
+      <% if (!rows.length) { %><tr class="empty-row"><td colspan="5">No projects yet. Add your first one to show it on the website.</td></tr><% } %>
+      <% rows.forEach((p) => { %>
+        <tr>
+          <td data-label="Title"><a href="/admin/projects/<%= p.id %>/edit"><%= p.title %></a><span class="cell-sub"><%= p.location %></span></td>
+          <td data-label="Type"><%= CATEGORY_LABELS[p.category] %></td>
+          <td data-label="On the site"><% if (p.published) { %><span class="badge badge--approved">Published</span><% } else { %><span class="badge badge--draft">Hidden</span><% } %><% if (p.featured) { %> <span class="badge">Featured</span><% } %></td>
+          <td data-label="Order" class="num"><%= p.sort_order %></td>
+          <td data-label="Actions"><% if (p.published) { %><a href="/projects/<%= p.slug %>" target="_blank" rel="noopener">View</a><% } %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

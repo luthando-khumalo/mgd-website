@@ -1,0 +1,58 @@
+<%- include('../bar', { tab }) %>
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <h1 class="h2-size">Your projects</h1>
+      <p><%= projects.length ? `Progress on ${clientUser.client_name}'s ${projects.length === 1 ? 'project' : `${projects.length} projects`}, as reported by our site team.` : '' %></p>
+    </div>
+    <% if (projects.length) { %>
+      <div class="project-status-list">
+        <% projects.forEach((p) => { const h = HEALTH[p.health]; const days = p.ends_on ? fmt.daysUntil(p.ends_on + 'T17:00') : null; %>
+          <article class="project-status">
+            <div class="project-status-head">
+              <div>
+                <h2><a href="/portal/client/projects/<%= p.id %>"><%= p.name %></a></h2>
+                <p class="cell-sub"><%= [p.reference, p.location].filter(Boolean).join(' · ') %></p>
+              </div>
+              <span class="pill pill--<%= h.tone %>"><%= h.label %></span>
+            </div>
+            <progress class="progress" value="<%= p.progress %>" max="100" aria-label="<%= p.name %> progress"><%= p.progress %>%</progress>
+            <p class="progress-label"><strong><%= p.progress %>% complete</strong><span><%= p.health === 'complete' ? 'Handed over' : STAGES[p.stage].name %></span></p>
+            <%- include('stage-track', { project: p, compact: true }) %>
+            <dl class="fact-row">
+              <% if (p.ends_on) { %><div><dt><%= p.health === 'complete' ? 'Completed' : 'Planned completion' %></dt><dd><%= fmt.date(p.ends_on) %><% if (days !== null && p.health !== 'complete') { %><span class="cell-sub"><%= days >= 0 ? `${days} ${days === 1 ? 'day' : 'days'} to go` : `${-days} days past` %></span><% } %></dd></div><% } %>
+              <div><dt>Updates</dt><dd><%= p.update_count %><% if (p.last_update) { %><span class="cell-sub">Latest <%= fmt.shortDate(p.last_update) %></span><% } %></dd></div>
+            </dl>
+            <a class="btn btn--secondary btn--small" href="/portal/client/projects/<%= p.id %>">Open project</a>
+          </article>
+        <% }) %>
+      </div>
+    <% } else { %>
+      <div class="empty-state empty-state--large">
+        <%- include('../../partials/work-photo', { slug: 'site-office', sizes: '20rem', cls: 'empty-photo' }) %>
+        <div>
+          <h2>Your first project will appear here</h2>
+          <p>We add projects when site establishment starts. If you expected to see one, contact your <%= company.shortName %> project contact or call <a href="tel:<%= company.phone.tel %>"><%= company.phone.display %></a>.</p>
+        </div>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<% if (recent.length) { %>
+<section class="section section--tight section--survey" aria-labelledby="recent-updates">
+  <div class="wrap">
+    <h2 id="recent-updates" class="h2-size">Latest from site</h2>
+    <ul class="update-mini-list">
+      <% recent.forEach((u) => { %>
+        <li>
+          <a href="/portal/client/projects/<%= u.project_id %>#update-<%= u.id %>">
+            <% if (u.photos[0]) { %><img src="/portal/client/photos/<%= u.photos[0].id %>" alt="" width="<%= u.photos[0].width || 160 %>" height="<%= u.photos[0].height || 120 %>" loading="lazy"><% } else { %><span class="update-mini-icon"><%- include('../../partials/icon', { name: 'helmet', cls: '' }) %></span><% } %>
+            <span><strong><%= u.title %></strong><span class="cell-sub"><%= u.project_name %> · <%= fmt.shortDate(u.created_at) %><%= u.photos.length ? ` · ${u.photos.length} ${u.photos.length === 1 ? 'photo' : 'photos'}` : '' %></span></span>
+          </a>
+        </li>
+      <% }) %>
+    </ul>
+  </div>
+</section>
+<% } %>

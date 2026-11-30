@@ -1,0 +1,8 @@
+<%# Responsive site photo. Locals: p (photo), sizes, cls, eager %>
+<img class="<%= locals.cls || '' %> <%= p.focus %>"
+  src="/img/site/<%= p.slug %>-<%= p.widths[1] %>.webp"
+  srcset="<%= p.widths.map((w) => `/img/site/${p.slug}-${w}.webp ${w}w`).join(', ') %>"
+  sizes="<%= locals.sizes || '100vw' %>"
+  width="<%= p.width %>" height="<%= p.height %>"
+  alt="<%= p.alt %>"
+  <% if (locals.eager) { %>fetchpriority="high"<% } else { %>loading="lazy"<% } %> decoding="async">

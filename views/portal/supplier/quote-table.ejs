@@ -1,0 +1,24 @@
+<%# Locals: quotes (with opp_reference, opp_title, closes_at, awarded_quote_id) %>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Quotes">
+  <table class="table">
+    <thead><tr><th scope="col">Request</th><th scope="col">Your reference</th><th scope="col">Submitted</th><th scope="col" class="num">Total price</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <% quotes.forEach((q) => {
+        const sealed = !fmt.isPast(q.closes_at);
+        let label, tone;
+        if (q.status === 'superseded') { label = 'Replaced by a later quote'; tone = 'muted'; }
+        else if (q.outcome === 'awarded') { label = 'Awarded to you'; tone = 'ok'; }
+        else if (q.outcome === 'unsuccessful') { label = 'Not successful'; tone = 'muted'; }
+        else if (sealed) { label = `Sealed until ${fmt.shortDate(q.closes_at)}`; tone = 'info'; }
+        else { label = 'Being evaluated'; tone = 'warn'; } %>
+        <tr class="<%= q.status === 'superseded' ? 'row-muted' : '' %>">
+          <td><a href="/opportunities/<%= encodeURIComponent(q.opp_reference) %>"><%= q.opp_reference %></a><span class="cell-sub"><%= q.opp_title %></span></td>
+          <td class="nowrap"><a href="/portal/supplier/quotes/<%= q.id %>/file"><%= q.reference %></a></td>
+          <td class="nowrap"><%= fmt.shortDate(q.created_at.replace(' ', 'T') + 'Z') %></td>
+          <td class="num nowrap"><%= fmt.rand(q.price) %></td>
+          <td><span class="pill pill--<%= tone %>"><%= label %></span></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

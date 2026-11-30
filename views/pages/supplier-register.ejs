@@ -1,0 +1,127 @@
+<%- include('../partials/page-head', {
+  heading: 'Register as a supplier',
+  lede: 'Apply to join our supplier pool and create your supplier portal account in one step. Once we approve your documents, you can quote online.',
+  crumbs: [{ href: '/suppliers', label: 'Suppliers' }],
+  photo: 'delivery-check',
+}) %>
+
+<section class="section">
+  <div class="wrap detail">
+    <div class="detail-main">
+      <form class="form" action="/suppliers/register" method="post" enctype="multipart/form-data" data-enhance aria-labelledby="supplier-form-title">
+        <h2 id="supplier-form-title" class="visually-hidden">Supplier application</h2>
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="hp-field" aria-hidden="true"><label for="f-website">Leave this field empty</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+
+        <%- include('../partials/error-summary', { errors }) %>
+        <% if (filesLost) { %>
+          <div class="notice"><%- include('../partials/icon', { name: 'alert', cls: '' }) %><div><h3>Attach your documents again</h3><p>For your security, uploaded files aren't kept when a form has a problem. Please choose them again before you submit.</p></div></div>
+        <% } %>
+
+        <fieldset>
+          <legend>Your company</legend>
+          <%- include('../partials/field', { name: 'company_name', label: 'Registered company name', value: values.company_name, error: errors.company_name, required: true, autocomplete: 'organization', maxlength: 200, msgRequired: 'Enter your registered company name.' }) %>
+          <%- include('../partials/field', { name: 'trading_name', label: 'Trading name', value: values.trading_name, error: errors.trading_name, hint: 'Only if it differs from the registered name.', maxlength: 200 }) %>
+          <div class="field-row">
+            <%- include('../partials/field', { name: 'registration_number', label: 'CIPC registration number', value: values.registration_number, error: errors.registration_number, required: true, hint: 'For example 2020/123456/07', pattern: '\\d{4}/\\d{6}/\\d{2}', maxlength: 20, identifier: true, msgRequired: 'Enter your CIPC registration number.', msgPattern: 'Enter the CIPC registration number in the format 2020/123456/07.' }) %>
+            <%- include('../partials/field', { name: 'csd_number', label: 'CSD supplier number', value: values.csd_number, error: errors.csd_number, hint: 'Starts with MAAA', pattern: '[Mm][Aa][Aa][Aa]\\d{7}', maxlength: 11, identifier: true, msgPattern: 'CSD numbers start with MAAA followed by 7 digits, for example MAAA0123456.' }) %>
+          </div>
+          <div class="field-row">
+            <%- include('../partials/field', { name: 'vat_number', label: 'VAT number', value: values.vat_number, error: errors.vat_number, hint: '10 digits, starting with 4', inputmode: 'numeric', pattern: '4\\d{9}', maxlength: 10, identifier: true, msgPattern: 'South African VAT numbers have 10 digits and start with 4.' }) %>
+            <%- include('../partials/field', { name: 'cidb_grading', label: 'CIDB grading', value: values.cidb_grading, error: errors.cidb_grading, hint: 'For example 3CE PE', maxlength: 20, identifier: true }) %>
+          </div>
+          <%- include('../partials/field', { name: 'bbbee_level', label: 'B-BBEE status level', control: 'select', options: bbbeeLevels, placeholder: 'Choose a level', value: values.bbbee_level, error: errors.bbbee_level }) %>
+        </fieldset>
+
+        <fieldset class="form-section" id="f-categories-group">
+          <legend>What you supply</legend>
+          <p class="fieldset-note">Choose everything that applies.</p>
+          <div class="field<%= errors.categories ? ' has-error' : '' %>">
+            <div class="choices choices--2" data-require-one="Choose at least one thing you supply.">
+              <% Object.entries(categories).forEach(([key, label], i) => { %>
+                <label class="choice">
+                  <input type="checkbox" name="categories" value="<%= key %>" id="<%= i === 0 ? 'f-categories' : `f-categories-${key}` %>" <% if (values.categories.includes(key)) { %>checked<% } %> <% if (i === 0) { %>data-error="f-categories-error"<% } %> <% if (errors.categories && i === 0) { %>data-server-error="1"<% } %>>
+                  <span><%= label %></span>
+                </label>
+              <% }) %>
+            </div>
+            <span class="error-msg" id="f-categories-error"><%= errors.categories || 'Choose at least one thing you supply.' %></span>
+          </div>
+          <%- include('../partials/field', { name: 'areas', label: 'Areas you serve', value: values.areas, error: errors.areas, hint: 'Towns or districts, for example eThekwini, Pinetown, Pietermaritzburg', maxlength: 300 }) %>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>Contact person</legend>
+          <div class="field-row">
+            <%- include('../partials/field', { name: 'contact_name', label: 'Full name', value: values.contact_name, error: errors.contact_name, required: true, autocomplete: 'name', maxlength: 120, msgRequired: 'Enter the name of the person we should contact.' }) %>
+            <%- include('../partials/field', { name: 'contact_role', label: 'Role', value: values.contact_role, error: errors.contact_role, autocomplete: 'organization-title', maxlength: 120 }) %>
+          </div>
+          <div class="field-row">
+            <%- include('../partials/field', { name: 'email', label: 'Email address', type: 'email', value: values.email, error: errors.email, required: true, autocomplete: 'email', maxlength: 200, msgRequired: 'Enter an email address for the contact person.' }) %>
+            <%- include('../partials/field', { name: 'phone', label: 'Phone number', type: 'tel', value: values.phone, error: errors.phone, required: true, autocomplete: 'tel', maxlength: 30, hint: 'For example 073 313 0737', msgRequired: 'Enter a phone number for the contact person.' }) %>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>Supplier portal password</legend>
+          <p class="fieldset-note">You'll sign in with the email address above. In the portal you keep your compliance documents up to date and follow your quotes.</p>
+          <div class="field-row">
+            <%- include('../partials/field', { name: 'password', label: 'Create a password', type: 'password', error: errors.password, required: true, autocomplete: 'new-password', minlength: minPassword, maxlength: 200, hint: `At least ${minPassword} characters`, msgRequired: 'Create a password for your supplier portal account.' }) %>
+            <%- include('../partials/field', { name: 'confirm', label: 'Confirm the password', type: 'password', error: errors.confirm, required: true, autocomplete: 'new-password', minlength: minPassword, maxlength: 200, msgRequired: 'Type the password again.' }) %>
+          </div>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>Documents</legend>
+          <p class="fieldset-note">PDF, JPG or PNG, up to <%= maxUploadMb %> MB each. Documents are stored privately and only our procurement team can open them.</p>
+          <% documents.forEach((d) => { const id = 'f-' + d.field.replace(/_/g, '-'); const err = errors[d.field]; %>
+            <div class="field<%= err ? ' has-error' : '' %>">
+              <label for="<%= id %>"><%= d.label %><% if (!d.required) { %> <span class="optional">(optional)</span><% } %></label>
+              <span class="hint" id="<%= id %>-hint"><%= d.hint %></span>
+              <input class="input" type="file" id="<%= id %>" name="<%= d.field %>" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                <% if (d.required) { %>required<% } %> data-max-mb="<%= maxUploadMb %>" data-error="<%= id %>-error"
+                aria-describedby="<%= id %>-hint<%= err ? ` ${id}-error` : '' %>" <% if (err) { %>data-server-error="1" aria-invalid="true"<% } %>
+                data-msg-required="Attach the <%= d.label.toLowerCase() %>.">
+              <span class="error-msg" id="<%= id %>-error"><%= err || `Attach the ${d.label.toLowerCase()}.` %></span>
+            </div>
+          <% }) %>
+        </fieldset>
+
+        <fieldset class="form-section">
+          <legend>Anything else</legend>
+          <%- include('../partials/field', { name: 'notes', label: 'Notes for our procurement team', control: 'textarea', rows: 4, value: values.notes, error: errors.notes, maxlength: 2000, hint: 'Capacity, key equipment, certifications or references.' }) %>
+        </fieldset>
+
+        <div class="consent-wrap form-section<%= errors.consent ? ' has-error' : '' %>">
+          <label class="consent" for="f-consent">
+            <input type="checkbox" id="f-consent" name="consent" value="yes" required <% if (values.consent) { %>checked<% } %> data-error="f-consent-error" <% if (errors.consent) { %>data-server-error="1" aria-invalid="true" aria-describedby="f-consent-error"<% } %>>
+            <span>I confirm the information is accurate, and I agree that <%= company.shortName %> may process it to assess this application, as described in the <a href="/privacy">privacy notice</a>.</span>
+          </label>
+          <span class="error-msg" id="f-consent-error"><%= errors.consent || 'Tick the box to confirm the details and allow us to assess your application.' %></span>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn" type="submit" data-busy="Uploading documents…">Submit application</button>
+          <p class="hint">You'll get a reference number straight away.</p>
+        </div>
+      </form>
+    </div>
+
+    <aside class="detail-aside" aria-label="Before you apply">
+      <div class="aside-box">
+        <h2>Before you apply</h2>
+        <p>You'll need your CIPC registration and a current tax compliance status. A B-BBEE certificate or affidavit and a company profile help your evaluation.</p>
+        <a class="text-link" href="/suppliers">What we look for</a>
+      </div>
+      <div class="aside-box">
+        <h2>Already registered?</h2>
+        <p>Sign in to the supplier portal to update your documents or quote.</p>
+        <a class="text-link" href="/portal/supplier/login">Sign in</a>
+      </div>
+      <div class="aside-box">
+        <h2>No fees, ever</h2>
+        <p>Registering as a supplier is free. If anyone asks you to pay to join our pool, call us on <a href="tel:<%= company.phone.tel %>"><%= company.phone.display %></a>.</p>
+      </div>
+    </aside>
+  </div>
+</section>

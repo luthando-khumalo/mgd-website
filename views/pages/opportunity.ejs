@@ -1,0 +1,66 @@
+<%- include('../partials/page-head', {
+  heading: opportunity.title,
+  lede: opportunity.summary,
+  crumbs: [{ href: '/opportunities', label: 'Opportunities' }],
+}) %>
+
+<section class="section">
+  <div class="wrap detail">
+    <div class="detail-main">
+      <dl class="titleblock titleblock--compact">
+        <div><dt>Reference</dt><dd><%= opportunity.reference %></dd></div>
+        <% if (opportunity.category) { %><div><dt>Category</dt><dd><%= opportunity.category %></dd></div><% } %>
+        <div><dt>Status</dt><dd><% if (opportunity.closed) { %><span class="status status--closed">Closed</span><% } else { %><span class="status">Open</span><% } %></dd></div>
+      </dl>
+
+      <% if (opportunity.descriptionParagraphs.length) { %>
+        <h2 class="block-title">Description</h2>
+        <div class="prose">
+          <% opportunity.descriptionParagraphs.forEach((p) => { %><p><%= p %></p><% }) %>
+        </div>
+      <% } %>
+
+      <% if (opportunity.requirementItems.length) { %>
+        <h2 class="block-title">What to include in your response</h2>
+        <ul class="checklist">
+          <% opportunity.requirementItems.forEach((r) => { %>
+            <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><strong><%= r %></strong></div></li>
+          <% }) %>
+        </ul>
+      <% } %>
+
+      <% if (opportunity.briefing) { %>
+        <h2 class="block-title">Briefing</h2>
+        <p><%= opportunity.briefing %></p>
+      <% } %>
+    </div>
+
+    <aside class="detail-aside" aria-label="How to respond">
+      <div class="aside-box">
+        <% if (opportunity.closed) { %>
+          <h2>This opportunity has closed</h2>
+          <p>It closed on <time datetime="<%= fmt.isoAttr(opportunity.closes_at) %>"><%= opportunity.closesLabel %></time> and no longer accepts responses.</p>
+          <a class="btn btn--secondary" href="/opportunities">See open opportunities</a>
+        <% } else { %>
+          <h2>Closes <time datetime="<%= fmt.isoAttr(opportunity.closes_at) %>"><%= opportunity.closesLabel %></time></h2>
+          <p><%= opportunity.daysLeft <= 1 ? 'Less than a day left.' : `${opportunity.daysLeft} days left.` %> Late responses can't be considered.</p>
+          <% if (opportunity.document) { %>
+            <a class="btn btn--secondary" href="/media/<%= opportunity.document %>"><%- include('../partials/icon', { name: 'download', cls: '' }) %>Download RFQ document</a>
+          <% } %>
+          <% if (opportunity.accepts_online !== 0) { %>
+            <a class="btn" href="/opportunities/<%= encodeURIComponent(opportunity.reference) %>/quote">Quote online</a>
+            <p>For approved suppliers, through the supplier portal. Your compliance documents are attached for you, and quotes are sealed until the closing time.<% if (opportunity.submit_to) { %> You can also email it to <a href="mailto:<%= opportunity.submit_to %>?subject=<%= encodeURIComponent(`Response to ${opportunity.reference}`) %>"><%= opportunity.submit_to %></a>.<% } %></p>
+          <% } else if (opportunity.submit_to) { %>
+            <p>Email your response to <a href="mailto:<%= opportunity.submit_to %>?subject=<%= encodeURIComponent(`Response to ${opportunity.reference}`) %>"><%= opportunity.submit_to %></a> with the reference <strong><%= opportunity.reference %></strong> in the subject line.</p>
+          <% } %>
+          <a class="<%= opportunity.accepts_online !== 0 ? 'text-link' : 'btn' %>" href="/contact?type=opportunity&amp;ref=<%= encodeURIComponent(opportunity.reference) %>">Ask a question</a>
+        <% } %>
+      </div>
+      <div class="aside-box">
+        <h2>Not on our supplier pool yet?</h2>
+        <p>Registering means we have your documents on file for this and future requests.</p>
+        <a class="text-link" href="/suppliers/register">Register as a supplier</a>
+      </div>
+    </aside>
+  </div>
+</section>

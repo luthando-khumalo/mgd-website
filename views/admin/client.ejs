@@ -1,0 +1,79 @@
+<p class="admin-crumb"><a href="/admin/clients">Clients</a></p>
+<div class="admin-head">
+  <div><h1><%= client.name %></h1><p>Client since <%= fmt.date(client.created_at) %>. <a href="/portal/client/login" target="_blank" rel="noopener">Client portal sign-in page</a></p></div>
+  <a class="btn btn--small" href="/admin/clients/<%= client.id %>/projects/new">Add a project</a>
+</div>
+
+<section class="panel" aria-labelledby="pr-h">
+  <h2 id="pr-h">Projects</h2>
+  <% if (projects.length) { %>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="pr-h">
+    <table class="data">
+      <thead><tr><th scope="col">Project</th><th scope="col">Stage</th><th scope="col" class="num">Progress</th><th scope="col">Status</th><th scope="col">Last update</th></tr></thead>
+      <tbody>
+        <% projects.forEach((p) => { %>
+          <tr>
+            <td data-label="Project"><a href="/admin/clients/<%= client.id %>/projects/<%= p.id %>"><%= p.name %></a><span class="cell-sub"><%= [p.reference, p.location].filter(Boolean).join(' · ') %></span></td>
+            <td data-label="Stage"><%= p.health === 'complete' ? 'Handed over' : STAGES[p.stage].name %></td>
+            <td data-label="Progress" class="num"><%= p.progress %>%</td>
+            <td data-label="Status"><span class="pill pill--<%= HEALTH[p.health].tone %>"><%= HEALTH[p.health].label %></span></td>
+            <td data-label="Last update"><%= p.last_update ? fmt.shortDate(p.last_update) : 'None yet' %><span class="cell-sub"><%= p.update_count %> <%= p.update_count === 1 ? 'update' : 'updates' %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } else { %>
+    <p class="muted">No projects yet. Add one when site establishment starts, then post updates as the work moves through each stage.</p>
+  <% } %>
+</section>
+
+<div class="panel-grid">
+  <section class="panel" aria-labelledby="people" id="people">
+    <h2>People with access</h2>
+    <% if (users.length) { %>
+    <ul class="person-list">
+      <% users.forEach((u) => { %>
+        <li>
+          <div><strong><%= u.name %></strong><span class="cell-sub"><%= u.email %><%= u.last_login_at ? ` · last signed in ${fmt.shortDate(u.last_login_at)}` : '' %></span></div>
+          <span class="pill pill--<%= u.state.tone %>"><%= u.state.label %></span>
+          <div class="person-actions">
+            <form method="post" action="/admin/clients/<%= client.id %>/users/<%= u.id %>/invite"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="linklike" type="submit"><%= u.password_hash ? 'Send password reset' : 'Send new invitation' %></button></form>
+            <form method="post" action="/admin/clients/<%= client.id %>/users/<%= u.id %>/delete" data-confirm="Remove <%= u.name %>'s access to the client portal?"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="linklike linklike--danger" type="submit">Remove access</button></form>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+    <% } else { %><p class="muted">Nobody yet. Invite the client's project manager or engineer.</p><% } %>
+    <h3 class="panel-subhead">Invite someone</h3>
+    <form class="form form--admin" method="post" action="/admin/clients/<%= client.id %>/users">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <div class="field-row">
+        <%- include('../partials/field', { name: 'name', label: 'Name', value: userValues.name, error: userErrors.name, required: true, maxlength: 120 }) %>
+        <%- include('../partials/field', { name: 'email', label: 'Email address', type: 'email', value: userValues.email, error: userErrors.email, required: true, maxlength: 200 }) %>
+      </div>
+      <p class="hint">They get an email with a link to choose their password. It works for 7 days.</p>
+      <button class="btn" type="submit">Send invitation</button>
+    </form>
+  </section>
+
+  <div>
+    <section class="panel" aria-labelledby="det-h">
+      <h2 id="det-h">Client details</h2>
+      <form class="form form--admin" method="post" action="/admin/clients/<%= client.id %>">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <%- include('../partials/field', { name: 'name', label: 'Organisation name', value: client.name, required: true, maxlength: 160 }) %>
+        <%- include('../partials/field', { name: 'notes', label: 'Internal notes', control: 'textarea', rows: 3, value: client.notes, maxlength: 2000 }) %>
+        <button class="btn btn--secondary" type="submit">Save</button>
+      </form>
+    </section>
+    <section class="panel danger-zone" aria-labelledby="del-h">
+      <h2 id="del-h">Delete client</h2>
+      <p>Deletes the client, everyone's portal access, every project, update and photo. This can't be undone.</p>
+      <form method="post" action="/admin/clients/<%= client.id %>/delete" data-confirm="Delete <%= client.name %> and everything in its portal? This can't be undone.">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <button class="btn btn--danger btn--small" type="submit">Delete client</button>
+      </form>
+    </section>
+  </div>
+</div>

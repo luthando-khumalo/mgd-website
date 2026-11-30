@@ -1,0 +1,46 @@
+<section class="section">
+  <div class="wrap">
+    <div class="confirmation">
+      <% if (submitted.kind === 'quote') { %>
+        <h1 class="page-title">Quote received</h1>
+        <p class="lede">Thank you, <%= submitted.name %>. <%= submitted.company %>'s quote for <%= submitted.opportunity %> has been received and sealed.</p>
+      <% } else if (submitted.kind === 'supplier') { %>
+        <h1 class="page-title">Application received</h1>
+        <p class="lede">Thank you, <%= submitted.name %>. <%= submitted.company %>'s application to join our supplier pool has been received, with its documents.</p>
+      <% } else { %>
+        <h1 class="page-title">Enquiry received</h1>
+        <p class="lede">Thank you, <%= submitted.name %>. Your enquiry has reached our team.</p>
+      <% } %>
+      <dl class="confirmation-ref">
+        <dt>Your reference</dt>
+        <dd><%= submitted.reference %></dd>
+      </dl>
+      <h2 class="block-title">What happens next</h2>
+      <% if (submitted.kind === 'quote') { %>
+        <ol class="plain-list plain-list--numbered">
+          <li>Your quote stays sealed until the closing time, <%= submitted.closes %>.</li>
+          <li>After closing, all quotes are checked for compliance and scored on price and specific goals.</li>
+          <li>We email <%= submitted.email %> with the outcome once the evaluation is signed off.</li>
+        </ol>
+        <p class="muted">Need to change it? Submit again before the closing time; we consider only your latest quote. Your compliance documents on file at closing go with it.</p>
+      <% } else if (submitted.kind === 'supplier') { %>
+        <ol class="plain-list plain-list--numbered">
+          <li>Your supplier portal account is ready, and you're signed in. Add the rest of your compliance documents there: your CSD report and the expiry date of your tax PIN are needed before you can quote.</li>
+          <li>Our procurement team checks your documents, usually within five working days.</li>
+          <li>We email <%= submitted.email %> when you're approved. From then on you can quote online on any open request for quotation.</li>
+        </ol>
+      <% } else { %>
+        <ol class="plain-list plain-list--numbered">
+          <li>We read your enquiry and decide who is best placed to answer it.</li>
+          <li>We reply to <%= submitted.email %>, usually with questions about the site, scope or timeline.</li>
+          <li>For quote requests, we arrange a site visit if one is needed.</li>
+        </ol>
+      <% } %>
+      <p class="muted">Quote your reference if you call us on <a href="tel:<%= company.phone.tel %>"><%= company.phone.display %></a>.</p>
+      <div class="btn-row">
+        <% if (submitted.kind !== 'supplier' && submitted.kind !== 'quote') { %><a class="btn btn--secondary" href="/">Back to the home page</a><% } %>
+        <% if (submitted.kind === 'supplier') { %><a class="btn" href="/portal/supplier/documents">Add your compliance documents</a><% } else if (submitted.kind === 'quote') { %><a class="btn" href="/portal/supplier/quotes">Follow your quotes</a><% } else { %><a class="btn btn--secondary" href="/projects">See our projects</a><% } %>
+      </div>
+    </div>
+  </div>
+</section>

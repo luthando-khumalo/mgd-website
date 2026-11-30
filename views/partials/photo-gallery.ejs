@@ -1,0 +1,26 @@
+<%# Three-photo gallery that opens a lightbox. Locals: headingId, heading, intro %>
+<div class="gallery" data-gallery>
+  <% photos.forEach((p, i) => { %>
+    <figure class="gallery-item gallery-item--<%= p.width > p.height ? 'wide' : 'tall' %> reveal">
+      <button class="gallery-open" type="button" data-open="<%= i %>" aria-label="View larger: <%= p.title %>">
+        <%- include('photo', { p, sizes: '(min-width: 60rem) 40vw, 100vw' }) %>
+        <span class="gallery-zoom" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 1 0 13 6.5 6.5 0 0 1 0-13zM15.5 15.5 20 20M10.5 7.5v6M7.5 10.5h6"/></svg></span>
+      </button>
+      <figcaption><strong><%= p.title %>.</strong> <%= p.caption %></figcaption>
+    </figure>
+  <% }) %>
+</div>
+<dialog class="lightbox" closedby="any" aria-labelledby="lightbox-title" data-lightbox>
+  <div class="lightbox-inner">
+    <img class="lightbox-img" src="" alt="" width="960" height="1280">
+    <div class="lightbox-bar">
+      <p><strong id="lightbox-title"></strong> <span class="lightbox-caption"></span></p>
+      <div class="lightbox-actions">
+        <button class="lightbox-btn" type="button" data-step="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button class="lightbox-btn" type="button" data-step="1" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <form method="dialog"><button class="lightbox-btn lightbox-close" type="submit" aria-label="Close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+      </div>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" data-gallery-photos><%- JSON.stringify(photos.map((p) => ({ src: `/img/site/${p.slug}-${p.widths[p.widths.length - 1]}.webp`, w: p.width, h: p.height, title: p.title, caption: p.caption, alt: p.alt }))).replace(/</g, '\\u003c') %></script>

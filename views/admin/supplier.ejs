@@ -1,0 +1,75 @@
+<p class="admin-crumb"><a href="/admin/suppliers">Supplier applications</a></p>
+<div class="admin-head">
+  <div><h1><%= s.company_name %></h1><p><%= s.reference %>, received <%= fmt.dateTime(s.created_at) %></p></div>
+  <div class="btn-row">
+    <a class="btn btn--small" href="mailto:<%= s.email %>?subject=<%= encodeURIComponent(`Your supplier application ${s.reference}`) %>">Email <%= s.contact_name.split(' ')[0] %></a>
+    <a class="btn btn--secondary btn--small" href="tel:<%= s.phone.replace(/\s/g, '') %>">Call</a>
+  </div>
+</div>
+<div class="panel-grid">
+  <div>
+    <section class="panel" aria-labelledby="co-h">
+      <h2 id="co-h">Company</h2>
+      <dl class="kv">
+        <dt>Registered name</dt><dd><%= s.company_name %></dd>
+        <% if (s.trading_name) { %><dt>Trading as</dt><dd><%= s.trading_name %></dd><% } %>
+        <dt>Registration no.</dt><dd><%= s.registration_number %></dd>
+        <dt>CSD number</dt><dd><%= s.csd_number || 'Not given' %></dd>
+        <dt>VAT number</dt><dd><%= s.vat_number || 'Not given' %></dd>
+        <dt>B-BBEE</dt><dd><%= s.bbbeeLabel || 'Not given' %></dd>
+        <dt>CIDB grading</dt><dd><%= s.cidb_grading || 'Not given' %></dd>
+        <dt>Supplies</dt><dd><%= s.categoryList.join(', ') %></dd>
+        <dt>Areas served</dt><dd><%= s.areas || 'Not given' %></dd>
+      </dl>
+    </section>
+    <section class="panel" aria-labelledby="ct-h">
+      <h2 id="ct-h">Contact person</h2>
+      <dl class="kv">
+        <dt>Name</dt><dd><%= s.contact_name %><%= s.contact_role ? `, ${s.contact_role}` : '' %></dd>
+        <dt>Email</dt><dd><a href="mailto:<%= s.email %>"><%= s.email %></a></dd>
+        <dt>Phone</dt><dd><%= s.phone %></dd>
+      </dl>
+      <% if (s.notes_from_supplier) { %><h3 class="block-gap small">Notes from the supplier</h3><div class="message-body block-gap"><%= s.notes_from_supplier %></div><% } %>
+    </section>
+  </div>
+  <div>
+    <section class="panel" aria-labelledby="doc-h">
+      <h2 id="doc-h">Compliance documents</h2>
+      <p class="muted small"><%= vault.requiredOk %> of <%= vault.requiredTotal %> required documents current<%= s.password_hash ? '' : '. This supplier applied before the portal existed and has no portal account' %>.</p>
+      <ul class="doc-list doc-list--vault">
+        <% vault.items.filter((i) => i.doc || i.type.required).forEach((i) => { const st = compliance.STATUS[i.status]; %>
+          <li>
+            <% if (i.doc) { %><a href="/admin/documents/<%= i.doc.id %>"><% } else { %><span class="doc-missing"><% } %>
+              <%- include('../partials/icon', { name: 'document', cls: '' }) %>
+              <span><%= i.type.label %><small><%= i.doc ? `${i.doc.original_name}, ${fmt.bytes(i.doc.size)}${i.until ? `, valid until ${fmt.date(i.until)}` : ''}` : 'Not on file' %></small></span>
+            <% if (i.doc) { %></a><% } else { %></span><% } %>
+            <span class="pill pill--<%= st.tone %>"><%= st.label %></span>
+          </li>
+        <% }) %>
+      </ul>
+      <% if (olderDocs.length) { %><p class="muted small"><%= olderDocs.length %> earlier <%= olderDocs.length === 1 ? 'version is' : 'versions are' %> kept for quotes that closed while <%= olderDocs.length === 1 ? 'it was' : 'they were' %> current.</p><% } %>
+    </section>
+    <section class="panel" aria-labelledby="st-h">
+      <h2 id="st-h">Evaluation</h2>
+      <form class="form form--admin" method="post" action="/admin/suppliers/<%= s.id %>">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field"><label for="f-status">Status</label>
+          <select class="select" id="f-status" name="status">
+            <% Object.entries(SUPPLIER_STATUS).forEach(([k, l]) => { %><option value="<%= k %>" <% if (s.status === k) { %>selected<% } %>><%= l %></option><% }) %>
+          </select>
+        </div>
+        <% if (s.password_hash && s.status !== 'approved') { %><p class="hint">Approving emails <%= s.email %> that they can now quote online.</p><% } %>
+        <div class="field"><label for="f-notes">Evaluation notes</label><span class="hint">Only visible to admins. Note the reason if you decline, so you can give feedback.</span><textarea class="textarea" id="f-notes" name="admin_notes" rows="5"><%= s.admin_notes %></textarea></div>
+        <button class="btn" type="submit">Save changes</button>
+      </form>
+    </section>
+    <section class="panel danger-zone" aria-labelledby="del-h">
+      <h2 id="del-h">Delete application</h2>
+      <p class="small muted">Deletes the application and its documents. Use this when a supplier asks us to delete their information. This can't be undone.</p>
+      <form method="post" action="/admin/suppliers/<%= s.id %>/delete" data-confirm="Delete this application and its documents permanently? This can't be undone.">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <button class="btn btn--danger btn--small block-gap" type="submit">Delete permanently</button>
+      </form>
+    </section>
+  </div>
+</div>

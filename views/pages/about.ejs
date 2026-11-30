@@ -1,0 +1,86 @@
+<%- include('../partials/page-head', {
+  heading: 'A privately owned contractor based in Kloof',
+  lede: 'We work with municipalities, developers and communities across KwaZulu-Natal to deliver road and civil infrastructure that meets the contract specification from the start, not only at completion.',
+  crumbs: [],
+  photo: 'site-meeting',
+}) %>
+
+<section class="section" aria-labelledby="story-title">
+  <div class="wrap split">
+    <div class="split-aside">
+      <h2 id="story-title">Local knowledge and proper process</h2>
+    </div>
+    <div class="prose">
+      <p><%= company.legalName %> was registered in <%= company.registeredYear %> and works from Kloof, in the Outer West of eThekwini. We deliver road construction and development projects across <%= company.region %> for municipal and private clients.</p>
+      <p>Every project runs through the same process: site establishment, procurement of materials and subcontractors, construction and quality control, then a documented hand-over. That consistency is what lets us take on both small access-road jobs and larger municipal contracts.</p>
+      <p>We also manage procurement and supplier compliance for the contracts we run. Clients get one point of accountability for the build and for the paperwork behind it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="onsite-title">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <h2 id="onsite-title">On site</h2>
+      <p>Paving, crack sealing and retaining walls: the work our crews do day to day.</p>
+    </div>
+    <%- include('../partials/photo-gallery') %>
+  </div>
+</section>
+
+<section class="section section--survey" aria-labelledby="principles-title">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="principles-title">How we work</h2>
+    </div>
+    <ul class="principles">
+      <li>
+        <h3>Specification from day one</h3>
+        <p>Work is checked against the contract specification while it is built, and each layer is tested and recorded before the next one goes down.</p>
+      </li>
+      <li>
+        <h3>One point of accountability</h3>
+        <p>The same team runs construction, procurement and contract administration, so nothing falls between contractors.</p>
+      </li>
+      <li>
+        <h3>Local suppliers, developed</h3>
+        <p>We bring local subcontractors and suppliers into our vendor pool and help them meet what each contract requires.</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="details-title">
+  <div class="wrap split">
+    <div class="split-aside">
+      <h2 id="details-title">Company details</h2>
+      <p>For tender returnables, vendor registration and correspondence.</p>
+      <div class="btn-row"><a class="btn" href="/contact">Contact us</a></div>
+    </div>
+    <dl class="facts">
+      <div><dt>Registered name</dt><dd><%= company.legalName %></dd></div>
+      <div><dt>Registration number</dt><dd><%= company.registrationNumber %></dd></div>
+      <div><dt>Registered</dt><dd><%= company.registeredYear %></dd></div>
+      <% if (company.compliance.cidbGrading) { %><div><dt>CIDB grading</dt><dd><%= company.compliance.cidbGrading %></dd></div><% } %>
+      <% if (company.compliance.bbbeeLevel) { %><div><dt>B-BBEE status</dt><dd><%= company.compliance.bbbeeLevel %></dd></div><% } %>
+      <% if (company.compliance.csdNumber) { %><div><dt>CSD number</dt><dd><%= company.compliance.csdNumber %></dd></div><% } %>
+      <% if (company.compliance.vatNumber) { %><div><dt>VAT number</dt><dd><%= company.compliance.vatNumber %></dd></div><% } %>
+      <div><dt>Address</dt><dd><%= company.address.street %>, <%= company.address.suburb %>, <%= company.address.postalCode %>, <%= company.address.province %></dd></div>
+      <div><dt>Email</dt><dd><a href="mailto:<%= company.email %>"><%= company.email %></a></dd></div>
+      <div><dt>Phone</dt><dd><a href="tel:<%= company.phone.tel %>"><%= company.phone.display %></a></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="cta-strip" aria-labelledby="about-cta-title">
+  <div class="wrap cta-strip-inner">
+    <div>
+      <h2 id="about-cta-title">See the work</h2>
+      <p>Road, civil and procurement projects for municipal and private clients.</p>
+    </div>
+    <div class="btn-row">
+      <a class="btn" href="/projects">View projects</a>
+      <a class="btn btn--secondary" href="/services">Our services</a>
+    </div>
+  </div>
+</section>

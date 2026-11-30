@@ -1,0 +1,58 @@
+<%- include('../partials/page-head', {
+  heading: 'Privacy notice',
+  lede: 'How we collect, use and protect personal information, in line with the Protection of Personal Information Act (POPIA).',
+  crumbs: [],
+}) %>
+
+<section class="section">
+  <div class="wrap detail">
+    <div class="prose">
+      <p class="muted small">Last updated 30 November 2026</p>
+
+      <h2>Who we are</h2>
+      <p><%= company.legalName %> (registration number <%= company.registrationNumber %>), <%= company.address.street %>, <%= company.address.suburb %>, <%= company.address.postalCode %>, is the responsible party for personal information collected through this website.</p>
+      <p>Questions or requests about your personal information go to our information officer<%= company.informationOfficer.name ? `, ${company.informationOfficer.name},` : '' %> at <a href="mailto:<%= company.informationOfficer.email %>"><%= company.informationOfficer.email %></a>.</p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li><strong>Enquiries:</strong> your name, organisation, email address, phone number, project location and message.</li>
+        <li><strong>Supplier applications and supplier portal accounts:</strong> company details, the contact person's name, role, email and phone number, a password (stored only in a one-way coded form we can't read), and the compliance documents you upload with their issue and expiry dates.</li>
+        <li><strong>Quotes:</strong> the quote document and total price you submit, with your company details.</li>
+        <li><strong>Client portal accounts:</strong> the name and email address of each person a client asks us to give access, a password stored the same one-way way, and when they last signed in. The project updates and site photos we post are shared only with that client's people.</li>
+        <li><strong>Security records:</strong> a one-way coded version of your IP address is stored with each submission to help us detect abuse. We can't recover your IP address from it.</li>
+      </ul>
+      <p>We only use one cookie, a session cookie that protects our forms against forgery and keeps you signed in to the client or supplier portal, and staff to the admin area. We don't use analytics, advertising or tracking cookies.</p>
+
+      <h2>Why we use it</h2>
+      <ul>
+        <li>To reply to your enquiry and, if you ask, prepare a quote.</li>
+        <li>To assess supplier applications, manage our supplier pool and contact suppliers about work, including reminders before a compliance document expires.</li>
+        <li>To evaluate quotes and award work.</li>
+        <li>To keep our clients informed about the progress of their projects.</li>
+        <li>To keep the records that procurement rules, tax law and contract audits require.</li>
+      </ul>
+      <p>We don't sell personal information or use it for marketing.</p>
+
+      <h2>Who we share it with</h2>
+      <p>Only the staff who need it see your information. We use service providers to host this website and send email, and an evaluation service, Strivora, to check and score the quotes we receive. After a request for quotation closes, each quote is sent to it with the supplier's compliance documents on file at that time. These providers process information on our instructions and must keep it confidential. We disclose information to authorities only when the law requires it.</p>
+
+      <h2>How long we keep it</h2>
+      <p>We keep enquiries for up to two years after our last contact with you, unless they become part of a contract file. We keep supplier applications, portal accounts and compliance documents for as long as the supplier is in our pool, and for up to five years afterwards for audit purposes. We keep earlier versions of compliance documents, and quotes, for five years after the request they relate to, because procurement audits check what was on file at the time. Client portal accounts stay open for the length of the project and are closed when the client asks; the updates and photos form part of the contract file. After that, records and documents are deleted.</p>
+
+      <h2>How we protect it</h2>
+      <p>The website uses an encrypted connection. Uploaded documents, quotes and site photos are stored privately, never on public web addresses. Only signed-in staff, and the supplier or client they belong to, can open them. Portal and staff passwords are stored only in a one-way coded form, and links to set a password work once and expire.</p>
+
+      <h2>Your rights</h2>
+      <p>You can ask us to confirm what information we hold about you, correct it, delete it, or stop using it. You can withdraw consent at any time; this doesn't affect what we did before you withdrew it. Email our information officer and we'll respond within 30 days.</p>
+      <p>If you're unhappy with how we've handled your information, you can complain to the Information Regulator: <a href="https://inforegulator.org.za/complaints/" rel="noopener">inforegulator.org.za/complaints</a>, or email <a href="mailto:enquiries@inforegulator.org.za">enquiries@inforegulator.org.za</a>.</p>
+    </div>
+
+    <aside class="detail-aside" aria-label="Contact the information officer">
+      <div class="aside-box">
+        <h2>Make a request</h2>
+        <p>Email the information officer with your name, how we can reach you, and what you're asking for.</p>
+        <a class="btn btn--secondary" href="mailto:<%= company.informationOfficer.email %>?subject=Personal%20information%20request">Email the information officer</a>
+      </div>
+    </aside>
+  </div>
+</section>

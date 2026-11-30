@@ -1,0 +1,114 @@
+<%- include('../partials/page-head', {
+  heading: 'Submit your quote',
+  lede: `${opp.reference}: ${opp.title}. Closes ${closesLabel}.`,
+  crumbs: [{ href: '/opportunities', label: 'Opportunities' }, { href: `/opportunities/${encodeURIComponent(opp.reference)}`, label: opp.reference }],
+}) %>
+
+<section class="section">
+  <div class="wrap detail">
+    <div class="detail-main">
+      <% if (!supplier) { %>
+        <div class="gate">
+          <h2>Sign in to quote</h2>
+          <p>Online quotes come from approved <%= company.shortName %> suppliers. Sign in to the supplier portal and your company details and compliance documents are attached for you.</p>
+          <div class="btn-row">
+            <a class="btn" href="<%= signInUrl %>">Sign in to the supplier portal</a>
+            <a class="btn btn--secondary" href="/suppliers/register">Register as a supplier</a>
+          </div>
+          <p class="hint">New suppliers are approved after we check their documents, usually within five working days. If this request closes before then, contact us about it.</p>
+        </div>
+      <% } else if (!approved) { %>
+        <div class="gate">
+          <span class="pill pill--<%= statusText[supplier.status].tone %>"><%= statusText[supplier.status].label %></span>
+          <h2>You can quote once you're approved</h2>
+          <p><%= statusText[supplier.status].text %></p>
+          <div class="btn-row">
+            <a class="btn" href="/portal/supplier/documents">Check your compliance documents</a>
+            <a class="btn btn--secondary" href="/contact?type=supplier">Contact us</a>
+          </div>
+        </div>
+      <% } else { %>
+      <form class="form" action="/opportunities/<%= encodeURIComponent(opp.reference) %>/quote" method="post" enctype="multipart/form-data" data-enhance aria-labelledby="quote-form-title">
+        <h2 id="quote-form-title" class="visually-hidden">Quote for <%= opp.reference %></h2>
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="hp-field" aria-hidden="true"><label for="f-website">Leave this field empty</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+
+        <%- include('../partials/error-summary', { errors }) %>
+        <% if (fileLost) { %>
+          <div class="notice"><%- include('../partials/icon', { name: 'alert', cls: '' }) %><div><h3>Attach your quote document again</h3><p>For your security, uploaded files aren't kept when a form has a problem. Choose it again before you submit.</p></div></div>
+        <% } %>
+        <% if (previous) { %>
+          <div class="notice notice--info"><%- include('../partials/icon', { name: 'document', cls: '' }) %><div><h3>You've already quoted</h3><p>We received <%= previous.reference %> on <%= fmt.dateTime(previous.created_at.replace(' ', 'T') + 'Z') %>. A new submission replaces it.</p></div></div>
+        <% } %>
+
+        <div class="quoting-as">
+          <div>
+            <span class="quoting-as-label">Quoting as</span>
+            <strong><%= supplier.company_name %></strong>
+            <span class="cell-sub"><%= supplier.registration_number %><% if (supplier.csd_number) { %>, CSD <%= supplier.csd_number %><% } %>. Contact: <%= supplier.contact_name %>, <%= supplier.email %></span>
+          </div>
+          <a class="text-link" href="/portal/supplier/account">Change details</a>
+        </div>
+
+        <div class="vault-check vault-check--<%= vault.compliant && !vault.soon.length ? 'ok' : (vault.compliant ? 'warn' : 'bad') %>">
+          <h3>Compliance documents attached for you</h3>
+          <% if (vault.compliant && !vault.problems.length) { %>
+            <p><%= vault.requiredOk %> of <%= vault.requiredTotal %> required documents are current. The versions on file at the closing time go with your quote to the evaluation.</p>
+          <% } else { %>
+            <p>Fix these before <%= closesLabel %>, or your quote may be found non-responsive:</p>
+          <% } %>
+          <% const flagged = [...vault.problems, ...vault.soon]; if (flagged.length) { %>
+            <ul class="plain-list small"><% flagged.forEach((i) => { %><li><%= compliance.describe(i) %></li><% }) %></ul>
+          <% } %>
+          <a class="text-link" href="/portal/supplier/documents">Update documents in the portal</a>
+        </div>
+
+        <fieldset class="form-section">
+          <legend>Your quote</legend>
+          <%- include('../partials/field', { name: 'price', label: 'Total price, including VAT (R)', value: values.price, error: errors.price, required: true, inputmode: 'decimal', maxlength: 20, hint: 'The same total as on your pricing schedule, for example 214 650.00', msgRequired: 'Enter your total price including VAT.', msgPattern: 'Enter the total price in rand, for example 214 650.00.' }) %>
+          <div class="field<%= errors.document ? ' has-error' : '' %>">
+            <label for="f-document">Quote document</label>
+            <span class="hint" id="f-document-hint">One PDF, up to <%= maxMb %> MB, with your signed pricing schedule and the SBD/MBD forms. Your tax, CSD, CIPC and B-BBEE documents come from the portal, so you don't need to add them.</span>
+            <input class="input" type="file" id="f-document" name="document" accept=".pdf,application/pdf" required data-max-mb="<%= maxMb %>" data-error="f-document-error"
+              aria-describedby="f-document-hint<%= errors.document ? ' f-document-error' : '' %>" <% if (errors.document) { %>data-server-error="1" aria-invalid="true"<% } %> data-msg-required="Attach your quote as one PDF.">
+            <span class="error-msg" id="f-document-error"><%= errors.document || 'Attach your quote as one PDF.' %></span>
+          </div>
+          <%- include('../partials/field', { name: 'notes', label: 'Notes', control: 'textarea', rows: 3, value: values.notes, error: errors.notes, maxlength: 1000, hint: 'Delivery lead time, validity period or anything else we should know.' }) %>
+        </fieldset>
+
+        <div class="consent-wrap form-section<%= errors.consent ? ' has-error' : '' %>">
+          <label class="consent" for="f-consent">
+            <input type="checkbox" id="f-consent" name="consent" value="yes" required <% if (values.consent) { %>checked<% } %> data-error="f-consent-error" <% if (errors.consent) { %>data-server-error="1" aria-invalid="true" aria-describedby="f-consent-error"<% } %>>
+            <span>I confirm this quote is complete and that I may submit it for <%= supplier.company_name %>. I agree that <%= company.shortName %> may process it, with our compliance documents, and have it evaluated by its evaluation service, as described in the <a href="/privacy">privacy notice</a>.</span>
+          </label>
+          <span class="error-msg" id="f-consent-error"><%= errors.consent || 'Tick the box to confirm your quote.' %></span>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn" type="submit" data-busy="Uploading your quote…">Submit quote</button>
+          <p class="hint">You'll get a reference number straight away.</p>
+        </div>
+      </form>
+      <% } %>
+    </div>
+
+    <aside class="detail-aside" aria-label="About submitting a quote">
+      <div class="aside-box">
+        <h2>Sealed until closing</h2>
+        <p>Nobody at <%= company.shortName %> can see your price or open your document before <%= closesLabel %>. After that, all quotes are evaluated together.</p>
+      </div>
+      <% if (requirementItems.length) { %>
+      <div class="aside-box">
+        <h2>This request asks for</h2>
+        <ul class="plain-list small">
+          <% requirementItems.forEach((r) => { %><li><%= r %></li><% }) %>
+        </ul>
+      </div>
+      <% } %>
+      <div class="aside-box">
+        <h2>Need to change it?</h2>
+        <p>Submit again before the closing time. We consider only your company's latest quote.</p>
+      </div>
+    </aside>
+  </div>
+</section>

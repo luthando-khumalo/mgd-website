@@ -1,0 +1,47 @@
+<%
+/* Text-like form field.
+   Locals: name, label, value, error, type='text', required, optional (show "optional"), hint,
+           autocomplete, inputmode, pattern, maxlength, minlength, msgRequired, msgPattern, rows (textarea),
+           control='input'|'textarea'|'select', options ({value: label}), placeholder, extra (raw attrs, inputs only), id */
+const id = locals.id || 'f-' + name.replace(/_/g, '-');
+const errId = id + '-error';
+const hintId = id + '-hint';
+const t = locals.type || 'text';
+const control = locals.control || 'input';
+const err = locals.error;
+const val = locals.value === undefined || locals.value === null ? '' : locals.value;
+const describedBy = [locals.hint ? hintId : '', err ? errId : ''].filter(Boolean).join(' ');
+%>
+<div class="field<%= err ? ' has-error' : '' %>">
+  <label for="<%= id %>"><%= label %><% if (!locals.required) { %> <span class="optional">(optional)</span><% } %></label>
+  <% if (locals.hint) { %><span class="hint" id="<%= hintId %>"><%= hint %></span><% } else { %><span class="hint hint--empty" aria-hidden="true"></span><% } %>
+  <% if (control === 'textarea') { %>
+    <textarea class="textarea" id="<%= id %>" name="<%= name %>" rows="<%= locals.rows || 6 %>"
+      <% if (locals.required) { %>required<% } %> <% if (locals.maxlength) { %>maxlength="<%= maxlength %>"<% } %> <% if (locals.minlength) { %>minlength="<%= minlength %>"<% } %>
+      data-error="<%= errId %>" <% if (describedBy) { %>aria-describedby="<%= describedBy %>"<% } %>
+      <% if (err) { %>data-server-error="1" aria-invalid="true"<% } %>
+      <% if (locals.msgRequired) { %>data-msg-required="<%= msgRequired %>"<% } %>><%= val %></textarea>
+  <% } else if (control === 'select') { %>
+    <select class="select" id="<%= id %>" name="<%= name %>" <% if (locals.required) { %>required<% } %>
+      data-error="<%= errId %>" <% if (describedBy) { %>aria-describedby="<%= describedBy %>"<% } %>
+      <% if (err) { %>data-server-error="1" aria-invalid="true"<% } %>>
+      <% if (locals.placeholder !== undefined) { %><option value=""><%= placeholder %></option><% } %>
+      <% Object.entries(options).forEach(([v, l]) => { %><option value="<%= v %>" <% if (String(val) === String(v)) { %>selected<% } %>><%= l %></option><% }) %>
+    </select>
+  <% } else { %>
+    <input class="input" id="<%= id %>" name="<%= name %>" type="<%= t %>" value="<%= val %>"
+      <% if (locals.required) { %>required<% } %>
+      <% if (locals.autocomplete) { %>autocomplete="<%= autocomplete %>"<% } %>
+      <% if (locals.inputmode) { %>inputmode="<%= inputmode %>"<% } %>
+      <% if (locals.pattern) { %>pattern="<%= pattern %>"<% } %>
+      <% if (locals.maxlength) { %>maxlength="<%= maxlength %>"<% } %>
+      <% if (locals.minlength) { %>minlength="<%= minlength %>"<% } %>
+      <% if (t === 'email' || locals.identifier) { %>autocapitalize="none" autocorrect="off" spellcheck="false"<% } %>
+      data-error="<%= errId %>" <% if (describedBy) { %>aria-describedby="<%= describedBy %>"<% } %>
+      <% if (err) { %>data-server-error="1" aria-invalid="true"<% } %>
+      <% if (locals.msgRequired) { %>data-msg-required="<%= msgRequired %>"<% } %>
+      <% if (locals.msgPattern) { %>data-msg-pattern="<%= msgPattern %>"<% } %>
+      <%- locals.extra || '' %>>
+  <% } %>
+  <span class="error-msg" id="<%= errId %>"><%= err || locals.msgRequired || `Check ${label.toLowerCase()}.` %></span>
+</div>

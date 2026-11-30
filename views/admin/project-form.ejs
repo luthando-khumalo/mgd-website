@@ -1,0 +1,57 @@
+<p class="admin-crumb"><a href="/admin/projects">Projects</a></p>
+<div class="admin-head"><div><h1><%= title %></h1></div></div>
+<% const action = p.id ? `/admin/projects/${p.id}` : '/admin/projects'; %>
+<div class="panel-grid">
+  <form class="form form--admin panel" method="post" action="<%= action %>" enctype="multipart/form-data" data-enhance>
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <%- include('../partials/error-summary', { errors }) %>
+    <%- include('../partials/field', { name: 'title', label: 'Title', value: p.title, error: errors.title, required: true, maxlength: 160 }) %>
+    <%- include('../partials/field', { name: 'summary', label: 'One-line summary', value: p.summary, error: errors.summary, required: true, maxlength: 300, hint: 'Shown on project cards and in search results.' }) %>
+    <div class="field-row">
+      <%- include('../partials/field', { name: 'category', label: 'Type', control: 'select', options: CATEGORY_LABELS, value: p.category, error: errors.category, required: true }) %>
+      <%- include('../partials/field', { name: 'status', label: 'Status', control: 'select', options: { completed: 'Completed', in_progress: 'In progress' }, value: p.status, error: errors.status, required: true }) %>
+    </div>
+    <div class="field-row">
+      <%- include('../partials/field', { name: 'location', label: 'Location', value: p.location, error: errors.location, maxlength: 160, hint: 'For example Kloof, KwaZulu-Natal' }) %>
+      <%- include('../partials/field', { name: 'client', label: 'Client', value: p.client, error: errors.client, maxlength: 160, hint: 'Only if the client agrees to be named' }) %>
+    </div>
+    <%- include('../partials/field', { name: 'year', label: 'Year', value: p.year, error: errors.year, maxlength: 20, hint: 'For example 2025, or 2024 to 2025' }) %>
+    <%- include('../partials/field', { name: 'scope', label: 'Scope of work', control: 'textarea', rows: 5, value: p.scope, error: errors.scope, hint: 'One item per line.' }) %>
+    <%- include('../partials/field', { name: 'body', label: 'Description', control: 'textarea', rows: 8, value: p.body, error: errors.body, hint: 'Leave a blank line between paragraphs.' }) %>
+
+    <fieldset class="form-section">
+      <legend>Picture</legend>
+      <div class="field<%= errors.image ? ' has-error' : '' %>">
+        <label for="f-image">Site photo <span class="optional">(optional)</span></label>
+        <span class="hint" id="f-image-hint">JPG, PNG or WebP. Without a photo, the project shows a drawing.</span>
+        <input class="input" type="file" id="f-image" name="image" accept="image/jpeg,image/png,image/webp" aria-describedby="f-image-hint" data-error="f-image-error" data-max-mb="5">
+        <span class="error-msg" id="f-image-error"><%= errors.image || 'Choose a JPG, PNG or WebP image.' %></span>
+      </div>
+      <% if (p.image) { %>
+        <img class="thumb" src="/media/<%= p.image %>" alt="<%= p.image_alt %>">
+        <label class="check-inline"><input type="checkbox" name="remove_image" value="1"> Remove this photo</label>
+      <% } %>
+      <%- include('../partials/field', { name: 'image_alt', label: 'Photo description', value: p.image_alt, error: errors.image_alt, maxlength: 200, hint: 'Describe what the photo shows, for people using screen readers.' }) %>
+      <%- include('../partials/field', { name: 'plan_variant', label: 'Drawing (used when there is no photo)', control: 'select', options: { 1: 'Drawing 1', 2: 'Drawing 2', 3: 'Drawing 3', 4: 'Drawing 4', 5: 'Drawing 5', 6: 'Drawing 6' }, value: p.plan_variant, error: errors.plan_variant }) %>
+    </fieldset>
+
+    <fieldset class="form-section">
+      <legend>Visibility</legend>
+      <label class="check-inline"><input type="checkbox" name="published" value="1" <% if (p.published) { %>checked<% } %>> Show on the website</label>
+      <label class="check-inline"><input type="checkbox" name="featured" value="1" <% if (p.featured) { %>checked<% } %>> Feature on the home page</label>
+      <%- include('../partials/field', { name: 'sort_order', label: 'Sort order', value: p.sort_order, error: errors.sort_order, inputmode: 'numeric', maxlength: 6, hint: 'Lower numbers appear first.' }) %>
+      <%- include('../partials/field', { name: 'slug', label: 'Web address', value: p.slug, error: errors.slug, maxlength: 80, identifier: true, hint: 'Leave blank to create one from the title.' }) %>
+    </fieldset>
+    <div class="form-actions"><button class="btn" type="submit"><%= p.id ? 'Save project' : 'Add project' %></button><a href="/admin/projects">Cancel</a></div>
+  </form>
+  <% if (p.id) { %>
+  <section class="panel danger-zone" aria-labelledby="del-h">
+    <h2 id="del-h">Delete project</h2>
+    <p class="small muted">Removes the project from the website. To hide it temporarily, untick "Show on the website" instead.</p>
+    <form method="post" action="/admin/projects/<%= p.id %>/delete" data-confirm="Delete this project permanently?">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <button class="btn btn--danger btn--small block-gap" type="submit">Delete project</button>
+    </form>
+  </section>
+  <% } %>
+</div>

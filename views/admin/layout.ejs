@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-ZA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> | MDG admin</title>
+  <link rel="stylesheet" href="<%= asset('/css/site.css') %>">
+  <link rel="stylesheet" href="<%= asset('/css/admin.css') %>">
+  <link rel="icon" href="/img/brand/favicon.svg" type="image/svg+xml">
+  <script src="<%= asset('/js/site.js') %>" defer></script>
+</head>
+<body class="admin">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <% if (admin) { %>
+  <div class="admin-shell">
+    <header class="admin-side">
+      <a class="admin-brand" href="/admin"><img src="/img/brand/mdg-logo-horizontal-reverse.svg" alt="MDG admin" width="190" height="34"></a>
+      <nav aria-label="Admin">
+        <ul>
+          <% [['/admin', 'Overview'], ['/admin/enquiries', 'Enquiries'], ['/admin/suppliers', 'Suppliers'], ['/admin/opportunities', 'Opportunities'], ['/admin/projects', 'Projects'], ['/admin/clients', 'Clients'], ['/admin/account', 'Your account']].forEach(([href, label]) => {
+            const current = href === '/admin' ? path === '/admin' || path === '/admin/' : (path === href || path.startsWith(href + '/') || path.startsWith(href + '.')); %>
+            <li><a href="<%= href %>" <% if (current) { %>aria-current="page"<% } %>><%= label %></a></li>
+          <% }) %>
+        </ul>
+      </nav>
+      <div class="admin-side-foot">
+        <p><%= admin.email %></p>
+        <a href="/" target="_blank" rel="noopener">View website</a>
+        <form action="/admin/logout" method="post">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <button type="submit" class="linklike">Sign out</button>
+        </form>
+      </div>
+    </header>
+    <main id="main" class="admin-main" tabindex="-1">
+      <% if (flash) { %><div class="admin-flash admin-flash--<%= flash.kind %>" role="status"><%= flash.message %></div><% } %>
+      <%- body %>
+    </main>
+  </div>
+  <% } else { %>
+  <main id="main" class="admin-login" tabindex="-1"><%- body %></main>
+  <% } %>
+</body>
+</html>

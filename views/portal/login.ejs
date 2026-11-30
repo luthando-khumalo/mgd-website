@@ -1,0 +1,30 @@
+<section class="auth-split">
+  <div class="auth-panel">
+    <div class="auth-box">
+      <p class="auth-kicker"><%- include('../partials/icon', { name: 'lock', cls: '' }) %><%= portalName %></p>
+      <h1><%= portal === 'client' ? 'Follow your project' : 'Sign in to quote and manage your documents' %></h1>
+      <% if (flash) { %><div class="notice notice--<%= flash.kind === 'error' ? 'error' : 'info' %>" role="status"><div><p><%= flash.message %></p></div></div><% } %>
+      <% if (query && query.signed_out) { %><div class="notice notice--info" role="status"><div><p>You're signed out.</p></div></div><% } %>
+      <% if (error) { %><div class="notice notice--error" role="alert"><%- include('../partials/icon', { name: 'alert', cls: '' }) %><div><p><%= error %></p></div></div><% } %>
+      <form class="form" method="post" action="<%= action %>" novalidate>
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <input type="hidden" name="next" value="<%= next %>">
+        <%- include('../partials/field', { name: 'email', label: 'Email address', type: 'email', value: email, required: true, autocomplete: 'username', maxlength: 200 }) %>
+        <%- include('../partials/field', { name: 'password', label: 'Password', type: 'password', required: true, autocomplete: 'current-password', maxlength: 200 }) %>
+        <div class="form-actions">
+          <button class="btn" type="submit">Sign in</button>
+          <a class="text-link" href="<%= forgot %>">Forgot your password?</a>
+        </div>
+      </form>
+      <div class="auth-foot">
+        <% if (portal === 'client') { %>
+          <p>No account yet? We set up client accounts when a contract starts. Ask your <%= company.shortName %> project contact for an invitation, or <a href="/contact">contact us</a>.</p>
+        <% } else { %>
+          <p>New supplier? <a href="/suppliers/register">Register here</a>. It's free, and your portal account is created with your application.</p>
+        <% } %>
+        <p class="muted small">Looking for the <a href="/portal/<%= portal === 'client' ? 'supplier' : 'client' %>/login"><%= portal === 'client' ? 'supplier' : 'client' %> portal</a>?</p>
+      </div>
+    </div>
+  </div>
+  <%- include('../partials/work-photo', { slug: portal === 'client' ? 'finished-road' : 'precast-yard', cls: 'auth-photo', sizes: '(max-width: 52rem) 1px, 50vw', eager: true }) %>
+</section>

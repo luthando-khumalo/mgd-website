@@ -1,0 +1,96 @@
+<%- include('../bar', { tab }) %>
+<% const h = HEALTH[project.health]; const days = project.ends_on ? fmt.daysUntil(project.ends_on + 'T17:00') : null;
+   const allPhotos = []; updates.forEach((u) => u.photos.forEach((ph) => allPhotos.push({ ...ph, update: u }))); %>
+<section class="section section--tight">
+  <div class="wrap">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/portal/client">Your projects</a></li><li><span aria-current="page"><%= project.name %></span></li></ol></nav>
+    <div class="project-status-head project-status-head--page">
+      <div>
+        <h1 class="h2-size"><%= project.name %></h1>
+        <p class="cell-sub"><%= [project.reference, project.location].filter(Boolean).join(' · ') %></p>
+      </div>
+      <span class="pill pill--<%= h.tone %>"><%= h.label %></span>
+    </div>
+    <% if (project.summary) { %><p class="lede lede--small"><%= project.summary %></p><% } %>
+
+    <div class="project-facts">
+      <div class="project-fact project-fact--progress">
+        <span class="fact-label">Progress</span>
+        <strong class="fact-big"><%= project.progress %>%</strong>
+        <progress class="progress" value="<%= project.progress %>" max="100" aria-label="Progress"><%= project.progress %>%</progress>
+      </div>
+      <div class="project-fact"><span class="fact-label">Stage</span><strong><%= project.health === 'complete' ? 'Handed over' : `${project.stage + 1} of ${STAGES.length}: ${STAGES[project.stage].name}` %></strong></div>
+      <% if (project.starts_on) { %><div class="project-fact"><span class="fact-label">Started</span><strong><%= fmt.date(project.starts_on) %></strong></div><% } %>
+      <% if (project.ends_on) { %><div class="project-fact"><span class="fact-label"><%= project.health === 'complete' ? 'Completed' : 'Planned completion' %></span><strong><%= fmt.date(project.ends_on) %></strong><% if (days !== null && project.health !== 'complete') { %><span class="cell-sub"><%= days >= 0 ? `${days} ${days === 1 ? 'day' : 'days'} to go` : `${-days} days past the planned date` %></span><% } %></div><% } %>
+      <% if (project.site_contact) { %><div class="project-fact"><span class="fact-label">Your site contact</span><strong><%= project.site_contact %></strong></div><% } %>
+    </div>
+  </div>
+</section>
+
+<section class="section section--tight section--survey" aria-labelledby="stages-h">
+  <div class="wrap">
+    <h2 id="stages-h" class="h2-size">Where the project is</h2>
+    <%- include('stage-track', { project }) %>
+  </div>
+</section>
+
+<section class="section section--tight" aria-labelledby="updates-h">
+  <div class="wrap update-layout">
+    <div class="section-head">
+      <h2 id="updates-h" class="h2-size">Updates from site</h2>
+      <p><%= updates.length ? `${updates.length} ${updates.length === 1 ? 'update' : 'updates'}${photoCount ? ` and ${photoCount} ${photoCount === 1 ? 'photo' : 'photos'}` : ''}, newest first.` : '' %></p>
+    </div>
+    <% if (updates.length) { %>
+    <div class="update-feed-wrap">
+      <ol class="update-feed" data-gallery>
+        <% updates.forEach((u) => { %>
+          <li class="update" id="update-<%= u.id %>">
+            <div class="update-meta">
+              <time datetime="<%= fmt.isoAttr(u.created_at) %>"><%= fmt.date(u.created_at) %></time>
+              <span><%= STAGES[u.stage] ? STAGES[u.stage].name : '' %> · <%= u.progress %>%</span>
+            </div>
+            <div class="update-body">
+              <h3><%= u.title %></h3>
+              <% fmt.paragraphs(u.body).forEach((para) => { %><p><%= para %></p><% }) %>
+              <% if (u.photos.length) { %>
+                <ul class="update-photos">
+                  <% u.photos.forEach((ph) => { const idx = allPhotos.findIndex((a) => a.id === ph.id); %>
+                    <li>
+                      <button class="gallery-open" type="button" data-open="<%= idx %>" aria-label="View larger<%= ph.caption ? `: ${ph.caption}` : '' %>">
+                        <img src="/portal/client/photos/<%= ph.id %>" alt="<%= ph.caption || `Site photo from ${u.title}` %>" width="<%= ph.width || 400 %>" height="<%= ph.height || 300 %>" loading="lazy" decoding="async">
+                      </button>
+                      <% if (ph.caption) { %><span class="update-photo-caption"><%= ph.caption %></span><% } %>
+                    </li>
+                  <% }) %>
+                </ul>
+              <% } %>
+              <% if (u.author) { %><p class="cell-sub">Posted by <%= u.author %></p><% } %>
+            </div>
+          </li>
+        <% }) %>
+      </ol>
+      <% if (allPhotos.length) { %>
+      <dialog class="lightbox" closedby="any" aria-labelledby="lightbox-title" data-lightbox>
+        <div class="lightbox-inner">
+          <img class="lightbox-img" src="" alt="" width="1200" height="900">
+          <div class="lightbox-bar">
+            <p><strong id="lightbox-title"></strong> <span class="lightbox-caption"></span></p>
+            <div class="lightbox-actions">
+              <button class="lightbox-btn" type="button" data-step="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <button class="lightbox-btn" type="button" data-step="1" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+              <form method="dialog"><button class="lightbox-btn lightbox-close" type="submit" aria-label="Close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></form>
+            </div>
+          </div>
+        </div>
+      </dialog>
+      <script type="application/json" data-gallery-photos><%- JSON.stringify(allPhotos.map((ph) => ({ src: `/portal/client/photos/${ph.id}`, w: ph.width || 1200, h: ph.height || 900, title: `${ph.update.title}.`, caption: [ph.caption, fmt.date(ph.update.created_at)].filter(Boolean).join(', '), alt: ph.caption || `Site photo from ${ph.update.title}` }))).replace(/</g, '\\u003c') %></script>
+      <% } %>
+    </div>
+    <% } else { %>
+      <div class="empty-state">
+        <%- include('../../partials/icon', { name: 'camera', cls: '' }) %>
+        <p>Our site team posts updates and photos here as the work moves through each stage.</p>
+      </div>
+    <% } %>
+  </div>
+</section>

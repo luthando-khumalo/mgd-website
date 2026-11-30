@@ -1,0 +1,71 @@
+<%- include('../partials/page-head', {
+  heading: 'Contact us',
+  lede: 'Request a quote, ask about an opportunity, or tell us about your project. Share the site, the scope and your timeline, and we\'ll come back to you.',
+  crumbs: [],
+  photo: 'site-office',
+}) %>
+
+<section class="section">
+  <div class="wrap contact-grid">
+    <div>
+      <h2 class="block-title block-title--first">Reach us directly</h2>
+      <%- include('../partials/contact-list', { withRegistration: true }) %>
+      <% if (company.officeHours) { %><p class="muted small block-gap"><%= company.officeHours %></p><% } %>
+      <div class="aside-box block-gap-lg">
+        <h2>Suppliers</h2>
+        <p>To join our supplier pool, use the supplier registration form so we receive your documents with your application.</p>
+        <a class="text-link" href="/suppliers/register">Register as a supplier</a>
+      </div>
+    </div>
+
+    <form class="form" action="/contact" method="post" data-enhance aria-labelledby="contact-form-title">
+      <h2 id="contact-form-title" class="block-title block-title--first">Send an enquiry</h2>
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <div class="hp-field" aria-hidden="true"><label for="f-website">Leave this field empty</label><input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
+
+      <%- include('../partials/error-summary', { errors }) %>
+
+      <fieldset>
+        <legend class="label">What is your enquiry about?</legend>
+        <div class="field<%= errors.type ? ' has-error' : '' %>">
+          <div class="choices choices--2">
+            <% Object.entries(types).forEach(([key, label], i) => { %>
+              <label class="choice">
+                <input type="radio" name="type" value="<%= key %>" id="<%= i === 0 ? 'f-type' : `f-type-${key}` %>" required <% if (values.type === key) { %>checked<% } %>>
+                <span><%= label %></span>
+              </label>
+            <% }) %>
+          </div>
+          <span class="error-msg" id="f-type-error"><%= errors.type || 'Choose what your enquiry is about.' %></span>
+        </div>
+      </fieldset>
+
+      <div class="field-row">
+        <%- include('../partials/field', { name: 'name', label: 'Your name', value: values.name, error: errors.name, required: true, autocomplete: 'name', maxlength: 120, msgRequired: 'Enter your name.' }) %>
+        <%- include('../partials/field', { name: 'company', label: 'Organisation', value: values.company, error: errors.company, autocomplete: 'organization', maxlength: 160 }) %>
+      </div>
+      <div class="field-row">
+        <%- include('../partials/field', { name: 'email', label: 'Email address', type: 'email', value: values.email, error: errors.email, required: true, autocomplete: 'email', maxlength: 200, msgRequired: 'Enter your email address so we can reply.' }) %>
+        <%- include('../partials/field', { name: 'phone', label: 'Phone number', type: 'tel', value: values.phone, error: errors.phone, autocomplete: 'tel', maxlength: 30 }) %>
+      </div>
+      <div class="field-row">
+        <%- include('../partials/field', { name: 'location', label: 'Project location', value: values.location, error: errors.location, hint: 'Suburb or town', maxlength: 200 }) %>
+        <%- include('../partials/field', { name: 'opportunity_ref', label: 'Reference', value: values.opportunity_ref, error: errors.opportunity_ref, hint: 'An RFQ or tender number, if you have one', maxlength: 40, identifier: true }) %>
+      </div>
+      <%- include('../partials/field', { name: 'message', label: 'Message', control: 'textarea', rows: 7, value: values.message, error: errors.message, required: true, minlength: 10, maxlength: 4000, hint: 'Describe the work, its size and when you need it done.', msgRequired: 'Tell us about your project or question.' }) %>
+
+      <div class="consent-wrap<%= errors.consent ? ' has-error' : '' %>">
+        <label class="consent" for="f-consent">
+          <input type="checkbox" id="f-consent" name="consent" value="yes" required <% if (values.consent) { %>checked<% } %> data-error="f-consent-error" <% if (errors.consent) { %>data-server-error="1" aria-invalid="true" aria-describedby="f-consent-error"<% } %>>
+          <span>I agree that <%= company.shortName %> may use these details to reply to my enquiry, as described in the <a href="/privacy">privacy notice</a>.</span>
+        </label>
+        <span class="error-msg" id="f-consent-error"><%= errors.consent || 'Tick the box so we can use your details to reply.' %></span>
+      </div>
+
+      <div class="form-actions">
+        <button class="btn" type="submit" data-busy="Sending…">Send enquiry</button>
+        <p class="hint">You'll get a reference number straight away.</p>
+      </div>
+    </form>
+  </div>
+</section>

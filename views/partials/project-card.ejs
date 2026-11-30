@@ -1,0 +1,8 @@
+<article class="project reveal">
+  <div class="project-figure">
+    <img src="<%= p.imageUrl %>" alt="<%= p.hasPhoto ? p.image_alt : '' %>" width="800" height="520" loading="lazy" decoding="async">
+  </div>
+  <p class="project-meta"><%= p.categoryLabel %><% if (p.location) { %>, <%= p.location.split(',')[0] %><% } %></p>
+  <h3><a href="/projects/<%= p.slug %>"><%= p.title %></a></h3>
+  <p><%= p.summary %></p>
+</article>

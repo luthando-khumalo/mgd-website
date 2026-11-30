@@ -1,0 +1,33 @@
+# One-click deploy on Render (render.com). Needs a paid instance for the persistent disk,
+# which holds the database and uploaded supplier documents.
+services:
+  - type: web
+    name: mdg-website
+    runtime: node
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATA_DIR
+        value: /var/data
+      - key: TRUST_PROXY
+        value: "true"
+      - key: SITE_URL
+        sync: false
+      - key: NOTIFY_EMAIL
+        value: siyandak@makhuluseni.co.za
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+    disk:
+      name: mdg-data
+      mountPath: /var/data
+      sizeGB: 1

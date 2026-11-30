@@ -1,0 +1,65 @@
+<%- include('../bar', { tab }) %>
+<section class="section section--tight">
+  <div class="wrap detail">
+    <div class="detail-main">
+      <h1 class="h2-size">Account</h1>
+      <%- include('../../partials/error-summary', { errors }) %>
+      <form class="form" method="post" action="/portal/supplier/account" data-enhance>
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <fieldset class="form-section">
+          <legend>Contact person</legend>
+          <div class="field-row">
+            <%- include('../../partials/field', { name: 'contact_name', label: 'Full name', value: values.contact_name, error: errors.contact_name, required: true, autocomplete: 'name', maxlength: 120 }) %>
+            <%- include('../../partials/field', { name: 'contact_role', label: 'Role', value: values.contact_role, error: errors.contact_role, autocomplete: 'organization-title', maxlength: 120 }) %>
+          </div>
+          <%- include('../../partials/field', { name: 'phone', label: 'Phone number', type: 'tel', value: values.phone, error: errors.phone, required: true, autocomplete: 'tel', maxlength: 30 }) %>
+        </fieldset>
+        <fieldset class="form-section" id="f-categories-group">
+          <legend>What you supply</legend>
+          <div class="field<%= errors.categories ? ' has-error' : '' %>">
+            <div class="choices choices--2" data-require-one="Choose at least one thing you supply.">
+              <% Object.entries(categories).forEach(([key, label], i) => { %>
+                <label class="choice">
+                  <input type="checkbox" name="categories" value="<%= key %>" id="<%= i === 0 ? 'f-categories' : `f-categories-${key}` %>" <% if ((values.categories || []).includes(key)) { %>checked<% } %> <% if (i === 0) { %>data-error="f-categories-error"<% } %>>
+                  <span><%= label %></span>
+                </label>
+              <% }) %>
+            </div>
+            <span class="error-msg" id="f-categories-error"><%= errors.categories || 'Choose at least one thing you supply.' %></span>
+          </div>
+          <%- include('../../partials/field', { name: 'areas', label: 'Areas you serve', value: values.areas, error: errors.areas, maxlength: 300, hint: 'Towns or districts, for example eThekwini, Pinetown, Pietermaritzburg' }) %>
+        </fieldset>
+        <div class="form-actions"><button class="btn" type="submit">Save details</button></div>
+      </form>
+
+      <form class="form form-section block-gap" method="post" action="/portal/supplier/account/password" id="password">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <fieldset>
+          <legend>Change your password</legend>
+          <% if (pwError) { %><div class="notice notice--error" role="alert"><%- include('../../partials/icon', { name: 'alert', cls: '' }) %><div><p><%= pwError %></p></div></div><% } %>
+          <%- include('../../partials/field', { name: 'current', label: 'Current password', type: 'password', required: true, autocomplete: 'current-password', maxlength: 200 }) %>
+          <div class="field-row">
+            <%- include('../../partials/field', { name: 'password', label: 'New password', type: 'password', required: true, autocomplete: 'new-password', maxlength: 200, hint: 'At least 10 characters' }) %>
+            <%- include('../../partials/field', { name: 'confirm', label: 'Type it again', type: 'password', required: true, autocomplete: 'new-password', maxlength: 200 }) %>
+          </div>
+        </fieldset>
+        <div class="form-actions"><button class="btn btn--secondary" type="submit">Change password</button></div>
+      </form>
+    </div>
+    <aside class="detail-aside" aria-label="Company details">
+      <div class="aside-box">
+        <h2>Company details</h2>
+        <dl class="fact-list">
+          <div><dt>Company</dt><dd><%= supplier.company_name %></dd></div>
+          <% if (supplier.trading_name) { %><div><dt>Trading as</dt><dd><%= supplier.trading_name %></dd></div><% } %>
+          <div><dt>Registration</dt><dd><%= supplier.registration_number %></dd></div>
+          <% if (supplier.csd_number) { %><div><dt>CSD number</dt><dd><%= supplier.csd_number %></dd></div><% } %>
+          <% if (supplier.vat_number) { %><div><dt>VAT number</dt><dd><%= supplier.vat_number %></dd></div><% } %>
+          <div><dt>Sign-in email</dt><dd><%= supplier.email %></dd></div>
+          <div><dt>Supplier number</dt><dd><%= supplier.reference %></dd></div>
+        </dl>
+        <p class="small muted">These are checked against your documents, so we change them for you. <a href="/contact?type=supplier">Ask us to update them</a>.</p>
+      </div>
+    </aside>
+  </div>
+</section>

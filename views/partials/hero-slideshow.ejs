@@ -1,0 +1,27 @@
+<%# Auto-advancing photo stack for the home hero. Works without JS (first photo shows).
+    Autoplay only when motion is allowed; pauses on hover, focus, when hidden, or with the button. %>
+<section class="slideshow" aria-roledescription="carousel" aria-label="On site with MDG" data-slideshow data-interval="6500">
+  <div class="slideshow-frame">
+    <% photos.forEach((p, i) => { %>
+      <figure class="slide<%= i === 0 ? ' is-active' : '' %>" role="group" aria-roledescription="slide" aria-label="<%= i + 1 %> of <%= photos.length %>" data-slide>
+        <%- include('photo', { p, sizes: '(min-width: 64rem) 30rem, (min-width: 40rem) 60vw, 100vw', eager: i === 0 }) %>
+        <figcaption>
+          <strong><%= p.title %></strong>
+          <span><%= p.caption %></span>
+        </figcaption>
+      </figure>
+    <% }) %>
+  </div>
+  <div class="slideshow-controls" data-controls hidden>
+    <button class="slideshow-toggle" type="button" data-toggle aria-label="Pause slideshow">
+      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>
+      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>
+    </button>
+    <div class="slideshow-markers">
+      <% photos.forEach((p, i) => { %>
+        <button class="marker" type="button" data-marker="<%= i %>" <% if (i === 0) { %>aria-current="true"<% } %> aria-label="Photo <%= i + 1 %>: <%= p.title %>"><span class="marker-fill"></span></button>
+      <% }) %>
+    </div>
+  </div>
+  <p class="visually-hidden" aria-live="polite" data-status></p>
+</section>

@@ -1,0 +1,157 @@
+<p class="admin-crumb"><a href="/admin/opportunities">Opportunities</a></p>
+<div class="admin-head">
+  <div>
+    <h1><%= opp.reference %></h1>
+    <p><%= opp.title %>. <%= closed ? 'Closed' : 'Closes' %> <%= closesLabel %>.</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn--secondary btn--small" href="/admin/opportunities/<%= opp.id %>/edit">Edit opportunity</a>
+    <a class="btn btn--secondary btn--small" href="/opportunities/<%= encodeURIComponent(opp.reference) %>" target="_blank" rel="noopener">View on website</a>
+  </div>
+</div>
+
+<% if (!closed) { %>
+  <section class="panel sealed" aria-labelledby="sealed-h">
+    <h2 id="sealed-h"><%- include('../partials/icon', { name: 'shield', cls: 'panel-icon' }) %> Sealed until <%= closesLabel %></h2>
+    <p class="muted"><%= received.length %> <%= received.length === 1 ? 'quote' : 'quotes' %> received so far. Prices and documents open automatically at the closing time, then you can send them to Strivora for evaluation.</p>
+  </section>
+<% } else { %>
+
+  <% if (opp.awarded_quote_id) { const w = quotes.find((q) => q.id === opp.awarded_quote_id); %>
+    <div class="admin-flash admin-flash--success" role="status"><strong>Awarded to <%= w ? w.company_name : 'the selected supplier' %></strong> on <%= fmt.dateTime(opp.awarded_at) %>.<% if (opp.award_note) { %> Note: <%= opp.award_note %><% } %></div>
+  <% } %>
+
+  <section class="panel" aria-labelledby="eval-h">
+    <div class="panel-head">
+      <h2 id="eval-h">Evaluation</h2>
+      <% if (snap) { %><span class="badge badge--<%= snap.final ? 'approved' : snap.status === 'in_review' ? 'in_progress' : 'new' %>"><%= EVAL_STATUS[snap.status] %></span><% } %>
+    </div>
+
+    <% if (!strivoraReady) { %>
+      <p class="muted">Strivora isn't connected. Set <code>STRIVORA_URL</code> and <code>STRIVORA_API_KEY</code> on the server (create the key in Strivora under Connections), then reload this page.</p>
+    <% } else if (!opp.strivora_evaluation_id) { %>
+      <% if (syncError) { %><p class="login-error"><%= syncError %></p><% } %>
+      <% if (received.length) { %>
+        <p><%= received.length %> <%= received.length === 1 ? 'quote is' : 'quotes are' %> ready. Strivora reads each document, checks compliance (CSD, tax, declarations), scores price and specific goals on the <%= opp.estimate && opp.estimate > 50000000 ? '90/10' : '80/20' %> system and ranks the quotes. Your evaluator reviews and signs off in Strivora.</p>
+        <form method="post" action="/admin/opportunities/<%= opp.id %>/quotes/send" data-enhance>
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <button class="btn" type="submit" data-busy="Sending to Strivora…">Send <%= received.length %> <%= received.length === 1 ? 'quote' : 'quotes' %> to Strivora</button>
+        </form>
+      <% } else { %>
+        <p class="muted">No quotes were received online before the closing time.</p>
+      <% } %>
+    <% } else { %>
+      <% if (syncError) { %><p class="login-error"><%= syncError %> Showing the last results received<%= opp.strivora_synced_at ? `, from ${fmt.dateTime(opp.strivora_synced_at)}` : '' %>.</p><% } %>
+      <% if (snap) { %>
+        <dl class="eval-counts">
+          <div><dt>Quotes in Strivora</dt><dd><%= snap.counts.bids %></dd></div>
+          <div><dt>Read</dt><dd><%= snap.counts.read %></dd></div>
+          <div><dt>Confirmed by evaluator</dt><dd><%= snap.counts.confirmed %></dd></div>
+          <% if (snap.counts.failed) { %><div><dt>Couldn't be read</dt><dd><%= snap.counts.failed %></dd></div><% } %>
+        </dl>
+        <% if (snap.final) { %>
+          <p>Signed off by <strong><%= snap.signed_off.by %></strong> on <%= fmt.dateTime(snap.signed_off.at) %>.</p>
+        <% } else if (snap.status === 'in_review') { %>
+          <p class="muted">The evaluator has finished. A reviewer needs to sign off in Strivora before you can record the award.</p>
+        <% } else { %>
+          <p class="muted">Your evaluator is checking each quote against the page it was read from. Results below are provisional until sign-off.</p>
+        <% } %>
+      <% } %>
+      <div class="btn-row">
+        <% if (opp.strivora_url) { %><a class="btn btn--small" href="<%= opp.strivora_url %>" target="_blank" rel="noopener">Open in Strivora</a><% } %>
+        <a class="btn btn--secondary btn--small" href="/admin/opportunities/<%= opp.id %>/report"><%= snap && snap.final ? 'Download evaluation report' : 'Download draft report' %></a>
+        <% if (!(snap && snap.final)) { %>
+          <form method="post" action="/admin/opportunities/<%= opp.id %>/quotes/refresh"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="btn btn--secondary btn--small" type="submit">Refresh</button></form>
+        <% } %>
+        <% if (unsent.length && !(snap && snap.final)) { %>
+          <form method="post" action="/admin/opportunities/<%= opp.id %>/quotes/send" data-enhance><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="btn btn--secondary btn--small" type="submit">Send <%= unsent.length %> remaining</button></form>
+        <% } %>
+      </div>
+    <% } %>
+  </section>
+
+  <% if (snap && snap.results && snap.results.ranking.length) { %>
+  <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="rank-caption">
+    <table class="data">
+      <caption id="rank-caption">Ranking<% if (!snap.final) { %> <span class="badge badge--in_progress">Provisional</span><% } %> <span class="cell-sub">Price out of <%= snap.results.max_price_points %>, specific goals out of <%= snap.results.max_goal_points %>.</span></caption>
+      <thead><tr><th scope="col" class="num">Rank</th><th scope="col">Supplier</th><th scope="col" class="num">Price</th><th scope="col" class="num">Price points</th><th scope="col" class="num">Specific goals</th><th scope="col" class="num">Total</th><th scope="col">Matters for attention</th></tr></thead>
+      <tbody>
+        <% snap.results.ranking.forEach((r) => { %>
+          <tr class="<%= r.rank === 1 ? 'row-top' : '' %>">
+            <td data-label="Rank" class="num"><strong><%= r.rank ?? '–' %></strong></td>
+            <td data-label="Supplier"><%= r.bidder_name %><span class="cell-sub"><%= r.external_ref %><% if (!r.eligible && r.excluded_reason) { %>. Excluded: <%= r.excluded_reason %><% } %></span></td>
+            <td data-label="Price" class="num"><%= fmt.rand(r.price) %></td>
+            <td data-label="Price points" class="num"><%= fmt.points(r.price_points) %></td>
+            <td data-label="Specific goals" class="num"><%= fmt.points(r.goal_points) %></td>
+            <td data-label="Total" class="num"><strong><%= fmt.points(r.total_points) %></strong></td>
+            <% const typed = quotes.find((q) => q.reference === r.external_ref && q.status === 'received');
+               const flags = [...r.flags];
+               if (typed && r.price != null && Math.abs(typed.price - r.price) >= 0.5) flags.push({ level: 'attention', message: `The supplier entered ${fmt.rand(typed.price)} on the website, but the quote document shows ${fmt.rand(r.price)}. Check which is correct.` }); %>
+            <td data-label="Matters for attention"><% if (flags.length) { %><ul class="flag-list"><% flags.forEach((f) => { %><li class="flag flag--<%= f.level %>"><%= f.message %></li><% }) %></ul><% } else { %><span class="muted">None</span><% } %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% if (snap.results.tender_flags.length) { %>
+    <ul class="flag-list block-gap"><% snap.results.tender_flags.forEach((f) => { %><li class="flag flag--<%= f.level %>"><%= f.message %></li><% }) %></ul>
+  <% } %>
+  <% } %>
+
+  <% if (snap && snap.final && !opp.awarded_quote_id && received.length) { %>
+  <section class="panel block-gap" aria-labelledby="award-h">
+    <h2 id="award-h">Record the award</h2>
+    <form class="form form--admin" method="post" action="/admin/opportunities/<%= opp.id %>/award" data-confirm="Record this award? Suppliers' outcomes are set and can't be changed here afterwards.">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <fieldset>
+        <legend class="label">Award to</legend>
+        <div class="choices">
+          <% received.forEach((q) => { const r = (byRef.get(q.reference) || {}).result; %>
+            <label class="choice">
+              <input type="radio" name="quote_id" value="<%= q.id %>" required <% if (q.reference === topRef) { %>checked<% } %>>
+              <span><%= q.company_name %><small><%= r ? `Rank ${r.rank ?? '–'}, ${fmt.points(r.total_points)} points, ${fmt.rand(r.price)}` : fmt.rand(q.price) %><%= q.reference === topRef ? '. Recommended by the evaluation' : '' %></small></span>
+            </label>
+          <% }) %>
+        </div>
+      </fieldset>
+      <div class="field"><label for="f-award-note">Note <span class="optional">(required if you don't award the top-ranked quote)</span></label><textarea class="textarea" id="f-award-note" name="award_note" rows="3"></textarea></div>
+      <label class="check-inline"><input type="checkbox" name="notify" value="1" checked> Email the outcome to every supplier who quoted</label>
+      <div class="form-actions"><button class="btn" type="submit">Record award</button></div>
+    </form>
+  </section>
+  <% } %>
+<% } %>
+
+<div class="table-wrapper block-gap" tabindex="0" role="region" aria-labelledby="quotes-caption">
+  <table class="data">
+    <caption id="quotes-caption">Quotes received (<%= received.length %>)<% if (quotes.length > received.length) { %> <span class="cell-sub"><%= quotes.length - received.length %> earlier <%= quotes.length - received.length === 1 ? 'version was' : 'versions were' %> replaced by a later submission from the same company.</span><% } %></caption>
+    <thead><tr><th scope="col">Reference</th><th scope="col">Supplier</th><th scope="col">Received</th><% if (closed) { %><th scope="col" class="num">Price</th><th scope="col">Document</th><th scope="col">In Strivora</th><% } %><th scope="col">Status</th></tr></thead>
+    <tbody>
+      <% if (!quotes.length) { %><tr class="empty-row"><td colspan="<%= closed ? 7 : 4 %>">No quotes yet. Suppliers submit them from the opportunity page on the website.</td></tr><% } %>
+      <% quotes.forEach((q) => { const s = (byRef.get(q.reference) || {}).bid; %>
+        <tr class="<%= q.status === 'superseded' ? 'row-muted' : '' %>">
+          <td data-label="Reference"><%= q.reference %></td>
+          <td data-label="Supplier"><%= q.company_name %><span class="cell-sub"><%= q.contact_name %>, <a href="mailto:<%= q.email %>"><%= q.email %></a></span></td>
+          <td data-label="Received"><%= fmt.dateTime(q.created_at) %></td>
+          <% if (closed) { %>
+            <td data-label="Price" class="num"><%= fmt.rand(q.price) %></td>
+            <td data-label="Document"><a href="/admin/quotes/<%= q.id %>/document">PDF, <%= fmt.bytes(q.size) %></a></td>
+            <td data-label="In Strivora">
+              <% if (q.status === 'superseded') { %><span class="muted">Not sent</span>
+              <% } else if (s) { %><span class="badge badge--<%= s.read_status === 'failed' ? 'declined' : s.read_status === 'confirmed' ? 'approved' : s.read_status === 'read' ? 'new' : 'in_progress' %>"><%= { uploaded: 'Waiting', reading: 'Reading', read: 'Read', confirmed: 'Confirmed', failed: "Couldn't read" }[s.read_status] || s.read_status %></span>
+              <% } else if (q.strivora_error) { %><span class="badge badge--declined">Not sent</span><span class="cell-sub"><%= q.strivora_error %></span>
+              <% } else if (q.strivora_bid_id) { %><span class="badge badge--in_progress">Sent</span>
+              <% } else { %><span class="muted">Not sent yet</span><% } %>
+            </td>
+          <% } %>
+          <td data-label="Status">
+            <% if (q.status === 'superseded') { %><span class="badge">Replaced</span>
+            <% } else if (q.outcome === 'awarded') { %><span class="badge badge--approved">Awarded</span>
+            <% } else if (q.outcome === 'unsuccessful') { %><span class="badge">Unsuccessful</span>
+            <% } else { %><span class="badge badge--new">Received</span><% } %>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+</div>

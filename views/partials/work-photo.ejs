@@ -1,0 +1,11 @@
+<%# Illustrative work picture (AI-generated, marked as such). Locals: slug, sizes, cls, eager, caption, tag (default true) %>
+<% const wp = illustrations.get(slug); if (wp) { %>
+<figure class="work-photo <%= locals.cls || '' %>">
+  <img src="/img/work/<%= wp.slug %>-800.webp"
+    srcset="<%= wp.widths.map((w) => `/img/work/${wp.slug}-${w}.webp ${w}w`).join(', ') %>"
+    sizes="<%= locals.sizes || '100vw' %>" width="<%= wp.width %>" height="<%= wp.height %>" alt="<%= wp.alt %>"
+    <% if (locals.eager) { %>fetchpriority="high"<% } else { %>loading="lazy"<% } %> decoding="async">
+  <% if (locals.tag !== false) { %><span class="illus-tag" title="An illustrative picture of this kind of work, not a photo of an MDG project">Illustration</span><% } %>
+  <% if (locals.caption) { %><figcaption><%= caption %></figcaption><% } %>
+</figure>
+<% } %>

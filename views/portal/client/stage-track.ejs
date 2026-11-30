@@ -1,0 +1,10 @@
+<%# Locals: project, compact %>
+<ol class="stage-track<%= locals.compact ? ' stage-track--compact' : '' %>" aria-label="Project stages">
+  <% STAGES.forEach((s, i) => { const done = project.health === 'complete' || i < project.stage; const now = !done && i === project.stage; %>
+    <li class="<%= done ? 'is-done' : (now ? 'is-now' : '') %>" <% if (now) { %>aria-current="step"<% } %>>
+      <span class="stage-dot" aria-hidden="true"><% if (done) { %><%- include('../../partials/icon', { name: 'check', cls: '' }) %><% } else { %><%= i + 1 %><% } %></span>
+      <span class="stage-name"><%= s.name %><span class="visually-hidden"><%= done ? ' (done)' : (now ? ' (current stage)' : '') %></span></span>
+      <% if (!locals.compact) { %><span class="stage-text"><%= s.text %></span><% } %>
+    </li>
+  <% }) %>
+</ol>

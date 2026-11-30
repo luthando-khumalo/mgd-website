@@ -1,0 +1,44 @@
+<%- include('../partials/page-head', {
+  heading: 'Portals',
+  lede: 'One place for the people we build for and the companies we buy from. Choose the portal for you.',
+  crumbs: [],
+}) %>
+
+<section class="section">
+  <div class="wrap portal-choice">
+    <article class="portal-card" aria-labelledby="client-portal-title">
+      <%- include('../partials/work-photo', { slug: 'finished-road', sizes: '(max-width: 56rem) 100vw, 36rem' }) %>
+      <div class="portal-card-body">
+        <h2 id="client-portal-title">Client portal</h2>
+        <p>For municipalities, developers and contractors we're building for.</p>
+        <ul class="checklist checklist--compact">
+          <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><span>See which of the four stages your project is in, and how far along it is</span></div></li>
+          <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><span>Read the updates our site team posts, with photos from site</span></div></li>
+          <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><span>Check the planned completion date and who to call on site</span></div></li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn" href="/portal/client<%= portalHome === '/portal/client' ? '' : '/login' %>"><%= portalHome === '/portal/client' ? 'Go to your projects' : 'Sign in as a client' %></a>
+        </div>
+        <p class="hint">We set up client accounts when a contract starts. No account yet? Ask your <%= company.shortName %> project contact for an invitation.</p>
+      </div>
+    </article>
+
+    <article class="portal-card" aria-labelledby="supplier-portal-title">
+      <%- include('../partials/work-photo', { slug: 'precast-yard', sizes: '(max-width: 56rem) 100vw, 36rem' }) %>
+      <div class="portal-card-body">
+        <h2 id="supplier-portal-title">Supplier portal</h2>
+        <p>For suppliers and subcontractors who quote on our requests for quotation.</p>
+        <ul class="checklist checklist--compact">
+          <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><span>Keep your CSD report, tax PIN, B-BBEE and other documents in one vault</span></div></li>
+          <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><span>Get a reminder before any of them expires</span></div></li>
+          <li><%- include('../partials/icon', { name: 'check', cls: '' }) %><div><span>Quote online with your documents attached for you, and follow every quote to its outcome</span></div></li>
+        </ul>
+        <div class="btn-row">
+          <a class="btn" href="/portal/supplier<%= portalHome === '/portal/supplier' ? '' : '/login' %>"><%= portalHome === '/portal/supplier' ? 'Go to your portal' : 'Sign in as a supplier' %></a>
+          <a class="btn btn--secondary" href="/suppliers/register">Register as a supplier</a>
+        </div>
+        <p class="hint">Registration is free. We approve new suppliers once we've checked their documents.</p>
+      </div>
+    </article>
+  </div>
+</section>

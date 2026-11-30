@@ -1,0 +1,42 @@
+<footer class="site-footer">
+  <div class="wrap footer-top">
+    <div class="footer-brand">
+      <img src="/img/brand/mdg-logo-horizontal-reverse.svg" alt="Makhuluseni Development Group" width="294" height="52" loading="lazy">
+      <p>Roads, civil works and procurement for municipalities and private developers across <%= company.region %>.</p>
+    </div>
+    <div>
+      <h2>Services</h2>
+      <ul>
+        <% services.forEach((s) => { %><li><a href="/services/<%= s.slug %>"><%= s.name %></a></li><% }) %>
+      </ul>
+    </div>
+    <div>
+      <h2>Work with us</h2>
+      <ul>
+        <li><a href="/contact?type=quote">Request a quote</a></li>
+        <li><a href="/suppliers">Become a supplier</a></li>
+        <li><a href="/opportunities">Open opportunities</a></li>
+        <li><a href="/projects">Projects</a></li>
+        <li><a href="/about">About us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>Contact</h2>
+      <address>
+        <ul>
+          <li><a href="mailto:<%= company.email %>"><%= company.email %></a></li>
+          <li><a href="tel:<%= company.phone.tel %>"><%= company.phone.display %></a></li>
+          <li><%= company.address.street %>, <%= company.address.suburb %>, <%= company.address.postalCode %></li>
+        </ul>
+      </address>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>&copy; <%= year %> <%= company.legalName %>. Registration number <%= company.registrationNumber %>.</p>
+    <ul>
+      <li><a href="/privacy">Privacy notice</a></li>
+      <li><a href="/portal/client/login">Client portal</a></li>
+      <li><a href="/portal/supplier/login">Supplier portal</a></li>
+    </ul>
+  </div>
+</footer>

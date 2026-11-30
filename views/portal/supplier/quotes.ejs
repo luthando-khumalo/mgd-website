@@ -1,0 +1,17 @@
+<%- include('../bar', { tab }) %>
+<section class="section section--tight">
+  <div class="wrap">
+    <div class="section-head">
+      <h1 class="h2-size">Your quotes</h1>
+      <p>Every quote you've submitted online, with its outcome once the evaluation is signed off. Select your reference to open the document you sent.</p>
+    </div>
+    <% if (quotes.length) { %>
+      <%- include('quote-table', { quotes }) %>
+    <% } else { %>
+      <div class="empty-state">
+        <%- include('../../partials/icon', { name: 'document', cls: '' }) %>
+        <p>You haven't quoted yet. <a href="/opportunities">See what's open</a>.</p>
+      </div>
+    <% } %>
+  </div>
+</section>

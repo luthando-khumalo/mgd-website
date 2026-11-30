@@ -1,0 +1,50 @@
+<p class="admin-crumb"><a href="/admin/enquiries">Enquiries</a></p>
+<div class="admin-head">
+  <div><h1><%= e.name %></h1><p><%= e.reference %>, received <%= fmt.dateTime(e.created_at) %></p></div>
+  <div class="btn-row">
+    <a class="btn btn--small" href="mailto:<%= e.email %>?subject=<%= encodeURIComponent(`Re: your enquiry ${e.reference}`) %>">Reply by email</a>
+    <% if (e.phone) { %><a class="btn btn--secondary btn--small" href="tel:<%= e.phone.replace(/\s/g, '') %>">Call</a><% } %>
+  </div>
+</div>
+<div class="panel-grid">
+  <div>
+    <section class="panel" aria-labelledby="msg-h">
+      <h2 id="msg-h">Message</h2>
+      <div class="message-body"><%= e.message %></div>
+    </section>
+    <section class="panel" aria-labelledby="det-h">
+      <h2 id="det-h">Details</h2>
+      <dl class="kv">
+        <dt>Type</dt><dd><%= ENQUIRY_TYPES[e.type] %></dd>
+        <dt>Email</dt><dd><a href="mailto:<%= e.email %>"><%= e.email %></a></dd>
+        <dt>Phone</dt><dd><%= e.phone || 'Not given' %></dd>
+        <dt>Organisation</dt><dd><%= e.company || 'Not given' %></dd>
+        <dt>Project location</dt><dd><%= e.location || 'Not given' %></dd>
+        <dt>Reference quoted</dt><dd><%= e.opportunity_ref || 'None' %></dd>
+      </dl>
+    </section>
+  </div>
+  <div>
+    <section class="panel" aria-labelledby="st-h">
+      <h2 id="st-h">Status and notes</h2>
+      <form class="form form--admin" method="post" action="/admin/enquiries/<%= e.id %>">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="field"><label for="f-status">Status</label>
+          <select class="select" id="f-status" name="status">
+            <% Object.entries(ENQUIRY_STATUS).forEach(([k, l]) => { %><option value="<%= k %>" <% if (e.status === k) { %>selected<% } %>><%= l %></option><% }) %>
+          </select>
+        </div>
+        <div class="field"><label for="f-notes">Internal notes</label><span class="hint">Only visible to admins.</span><textarea class="textarea" id="f-notes" name="notes" rows="5"><%= e.notes %></textarea></div>
+        <button class="btn" type="submit">Save changes</button>
+      </form>
+    </section>
+    <section class="panel danger-zone" aria-labelledby="del-h">
+      <h2 id="del-h">Delete enquiry</h2>
+      <p class="small muted">Use this for spam, or when someone asks us to delete their information. This can't be undone.</p>
+      <form method="post" action="/admin/enquiries/<%= e.id %>/delete" data-confirm="Delete this enquiry permanently? This can't be undone.">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <button class="btn btn--danger btn--small block-gap" type="submit">Delete permanently</button>
+      </form>
+    </section>
+  </div>
+</div>

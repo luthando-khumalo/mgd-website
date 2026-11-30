@@ -1,0 +1,49 @@
+<p class="admin-crumb"><a href="/admin/opportunities">Opportunities</a></p>
+<div class="admin-head"><div><h1><%= title %></h1></div></div>
+<% const action = o.id ? `/admin/opportunities/${o.id}` : '/admin/opportunities'; %>
+<div class="panel-grid">
+  <form class="form form--admin panel" method="post" action="<%= action %>" enctype="multipart/form-data" data-enhance>
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <%- include('../partials/error-summary', { errors }) %>
+    <div class="field-row">
+      <%- include('../partials/field', { name: 'reference', label: 'Reference', value: o.reference, error: errors.reference, required: true, maxlength: 40, identifier: true, hint: 'For example MDG-RFQ-2026-016' }) %>
+      <%- include('../partials/field', { name: 'category', label: 'Category', value: o.category, error: errors.category, maxlength: 80, hint: 'For example Construction materials' }) %>
+    </div>
+    <%- include('../partials/field', { name: 'title', label: 'Title', value: o.title, error: errors.title, required: true, maxlength: 160 }) %>
+    <%- include('../partials/field', { name: 'summary', label: 'One-line summary', value: o.summary, error: errors.summary, required: true, maxlength: 300 }) %>
+    <%- include('../partials/field', { name: 'description', label: 'Description', control: 'textarea', rows: 7, value: o.description, error: errors.description, hint: 'Leave a blank line between paragraphs.' }) %>
+    <%- include('../partials/field', { name: 'requirements', label: 'What to include in a response', control: 'textarea', rows: 5, value: o.requirements, error: errors.requirements, hint: 'One item per line.' }) %>
+    <div class="field-row">
+      <%- include('../partials/field', { name: 'closes_at', label: 'Closing date and time', type: 'datetime-local', value: o.closes_at, error: errors.closes_at, required: true, hint: 'South African time' }) %>
+      <%- include('../partials/field', { name: 'submit_to', label: 'Responses go to', type: 'email', value: o.submit_to, error: errors.submit_to, maxlength: 200 }) %>
+    </div>
+    <%- include('../partials/field', { name: 'estimate', label: 'Estimated value, incl. VAT (R)', value: o.estimate, error: errors.estimate, inputmode: 'decimal', maxlength: 20, hint: 'Not shown on the website. Above R50 million, quotes are scored on 90/10 instead of 80/20.' }) %>
+    <%- include('../partials/field', { name: 'briefing', label: 'Briefing', value: o.briefing, error: errors.briefing, maxlength: 500, hint: 'For example "No compulsory briefing session."' }) %>
+    <fieldset class="form-section">
+      <legend>RFQ document</legend>
+      <div class="field<%= errors.document ? ' has-error' : '' %>">
+        <label for="f-document">PDF document <span class="optional">(optional)</span></label>
+        <span class="hint" id="f-document-hint">Suppliers can download this from the opportunity page.</span>
+        <input class="input" type="file" id="f-document" name="document" accept="application/pdf,.pdf" aria-describedby="f-document-hint" data-error="f-document-error" data-max-mb="5">
+        <span class="error-msg" id="f-document-error"><%= errors.document || 'Choose a PDF file.' %></span>
+      </div>
+      <% if (o.document) { %>
+        <p class="small">Current file: <a href="/media/<%= o.document %>"><%= o.document_name %></a></p>
+        <label class="check-inline"><input type="checkbox" name="remove_document" value="1"> Remove this document</label>
+      <% } %>
+    </fieldset>
+    <label class="check-inline"><input type="checkbox" name="accepts_online" value="1" <% if (o.accepts_online !== 0) { %>checked<% } %>> Accept sealed quotes online (evaluated with Strivora after closing)</label>
+    <label class="check-inline"><input type="checkbox" name="published" value="1" <% if (o.published) { %>checked<% } %>> Show on the website</label>
+    <div class="form-actions"><button class="btn" type="submit"><%= o.id ? 'Save opportunity' : 'Publish opportunity' %></button><a href="/admin/opportunities">Cancel</a></div>
+  </form>
+  <% if (o.id) { %>
+  <section class="panel danger-zone" aria-labelledby="del-h">
+    <h2 id="del-h">Delete opportunity</h2>
+    <p class="small muted">Closed opportunities stay on the site as a record. Delete only if it was published by mistake.</p>
+    <form method="post" action="/admin/opportunities/<%= o.id %>/delete" data-confirm="Delete this opportunity permanently?">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <button class="btn btn--danger btn--small block-gap" type="submit">Delete opportunity</button>
+    </form>
+  </section>
+  <% } %>
+</div>
