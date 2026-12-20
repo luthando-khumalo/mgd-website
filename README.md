@@ -59,38 +59,8 @@ Version 4 adds two portals and pictures of the work:
 - Accessibility: WCAG AA contrast, a skip link, visible focus, accessible error messages and a no-JavaScript fallback for every form.
 - SEO: meta descriptions, canonical URLs, Open Graph image, `GeneralContractor` structured data and a sitemap.
 
-## Run it locally
-
-You need **Node.js 20.11 or newer**.
-
-```bash
-npm install
-npm run seed:demo      # optional: adds sample opportunities so you can see those pages
-npm run admin:create   # create your admin login (prompts for email and password)
-npm run dev            # http://localhost:3000, restarts when you edit files
-```
 
 
-
-### Run it with Strivora (online quotes)
-
-Strivora is a separate app that evaluates the quotes. On your PC, run it in demo mode next to the website, in two terminals:
-
-```bash
-# Terminal 1: Strivora, http://localhost:3100
-cd path/to/strivora-app
-npm install
-npm run demo:mdg
-
-# Terminal 2: this website, http://localhost:3000
-npm run dev
-```
-
-In development the website connects to `http://localhost:3100` with Strivora's demo key, so there is nothing to configure. `npm run seed:demo` adds a closed request for quotation (MDG-RFQ-…-011) with four quotes ready to send, and an open one (…-014) with two sealed quotes.
-
-To try it: open **Admin → Opportunities → Quotes** on the closed RFQ and select **Send 4 quotes to Strivora**. Each quote goes as one PDF: the supplier's quote, then a contents page and the compliance documents they had on file at the closing time. Then **Open in Strivora**, confirm each bid under Review, **Submit for sign-off** on Results, and sign off. Back in the admin, the results show as final and you can record the award. The four sample quote PDFs are also in `tools/demo-quotes`, for submitting through the public form.
-
-Strivora's demo mode keeps everything in memory. If you restart it, the admin says Strivora no longer has the evaluation and lets you send the quotes again.
 
 ## Configuration
 
@@ -141,25 +111,8 @@ The site needs a Node host with **persistent storage**, because the database and
 
 Back up `DATA_DIR` regularly. It holds every enquiry, application and document.
 
-## Before going live
-
-- [ ] Confirm the project descriptions, and replace the drawings with real site photos in Admin → Projects.
-- [ ] Confirm the policy statements in the copy:
-  - [ ] the supplier feedback promise;
-  - [ ] the fraud notice on `/suppliers`;
-  - [ ] the retention periods in the privacy notice.
-- [ ] Add the information officer's name, and any CIDB, B-BBEE or CSD details, in `src/content/company.js`.
-- [ ] Delete the demo opportunities if you ran `seed:demo`.
-- [ ] Configure SMTP and send a test enquiry.
-- [ ] Set `SITE_URL` to the real domain.
-- [ ] For online quotes: create a connection in Strivora (owner only) for MDG's institution, set `STRIVORA_URL` and `STRIVORA_API_KEY`, and replace the placeholder specific goals in Strivora with the goals in MDG's procurement policy.
-- [ ] Have MDG's supply chain team approve the online quoting wording, the sealed-until-closing rule and the outcome emails.
-- [ ] Confirm which compliance documents are required (now CSD report, tax PIN and CIPC registration) in `src/lib/compliance.js`.
-- [ ] Delete the demo client and demo suppliers if you ran `seed:demo`.
-- [ ] Replace the illustrations with real site photos over time (see [Pictures](#pictures)).
-- [ ] Update the privacy notice if MDG's information officer wants different retention periods for portal accounts and photos.
-
-## Photos and motion
+ 
+## Photos and Motion 
 
 - **Site photos** live in `public/img/site/`, and their captions and descriptions in `src/content/photos.js`.
 - **Adding a photo:** put the original JPG in `tools/photos/originals/`, add it to `tools/photos/process_photos.py`, then run `python3 tools/photos/process_photos.py`. The script:
