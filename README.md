@@ -70,18 +70,7 @@ npm run admin:create   # create your admin login (prompts for email and password
 npm run dev            # http://localhost:3000, restarts when you edit files
 ```
 
-Run the tests with `npm test`.
 
-After `npm run seed:demo` you can sign in to both portals:
-
-| Portal | Email | Password |
-|--------|-------|----------|
-| Client | `client@hillcrestpark.example` | `demo-client-2026` |
-| Supplier (all documents current) | `tenders@umgeniprecast.example` | `demo-supplier-2026` |
-| Supplier (tax PIN expires soon) | `quotes@inandaconcrete.example` | `demo-supplier-2026` |
-| Supplier (waiting for approval) | `hire@thukelaplant.example` | `demo-supplier-2026` |
-
-The demo client and suppliers are fictional. Delete them before going live.
 
 ### Run it with Strivora (online quotes)
 
